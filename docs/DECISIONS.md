@@ -1,0 +1,57 @@
+# Technical decisions
+
+Short ADR-style log. Newest last.
+
+### D1 – Modular monolith with a separate worker process (2026-12-11)
+Flask API and APScheduler worker share code but run as separate processes. Collection never runs inside a web
+request, and multiple web workers cannot start duplicate runs. Manual syncs are queued rows the worker executes.
+
+### D2 – Mutual exclusion via PostgreSQL advisory lock (2026-12-11)
+`pg_try_advisory_lock` on a dedicated connection. It is released automatically if the process dies, so a crash
+never blocks future runs. Stale `running` rows are marked failed when the worker starts.
+
+### D3 – SQLite for automated tests, PostgreSQL everywhere else (2026-12-11)
+Models stay portable (JSON→JSONB variant, VARCHAR+CHECK enums, UTC TypeDecorator). Tests need no database server.
+PostgreSQL-specific behaviour (advisory lock) has a SQLite fallback and needs manual verification on PostgreSQL.
+
+### D4 – flask-openapi3 for validation and OpenAPI (2026-12-11)
+Pydantic v2 models drive both request validation and the OpenAPI document (`/api/docs`). The validation callback
+is customised to the project's error envelope and never echoes input.
+
+### D5 – Session cookie + CSRF token instead of JWT (2026-12-11)
+Single user, same-origin (Vite proxy). HttpOnly cookies avoid storing tokens in JS; a per-session CSRF token
+protects unsafe methods.
+
+### D6 – Job sources (2026-12-11)
+- Arbeitnow: enabled. Terms require a link back (shown in the UI); access may be revoked; personal use.
+- Greenhouse: enabled with 11 board tokens verified on 2026-12-11 (celonis, n26, contentful, sumup, hellofresh,
+  raisin, trivago, helsing, commercetools, staffbase, solarisbank). `traderepublic` responded but is a
+  "Customer Council" sub-board, so it is excluded. Recruiter `metadata` is discarded.
+- Bundesagentur für Arbeit: **not implemented**. The API is only documented by the community (bundesAPI); the BA
+  states it offers no official API. Open issues report 403s, a detail endpoint returning 404 (no descriptions) and
+  schema changes (v4 → v6). Terms of use are unknown. Revisit after a manual test with
+  `X-API-Key: jobboerse-jobsuche` against `/pc/v6/jobs`.
+
+### D7 – Unknown stays unknown (2026-12-11)
+Work mode is only classified from explicit signals (`remote: false` is not "on-site"). Missing salary, dates and
+locations are `null`. Jobs with unknown country are kept by default (configurable) except for Greenhouse, whose
+boards are global.
+
+### D8 – Duplicates are flagged, not merged (2026-12-11)
+Cross-source duplicates require same normalised company, same city and identical/near-identical title (≥ 95).
+They get `duplicate_of_id` and are hidden by default, so wrong matches are reversible.
+
+### D9 – Phase 2 model choices (decided 2026-12-11, not yet implemented)
+- Embeddings: `sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2` (Apache-2.0) instead of
+  `all-MiniLM-L6-v2`, because many listings are German. Configurable.
+- LLM: `qwen3:4b` via Ollama (Apache-2.0). Configurable. Scores are computed deterministically in Python; the LLM
+  only extracts structured requirements and writes explanations.
+- PDF parsing: PyMuPDF (AGPL-3.0). Acceptable for a local personal tool; if JobPilot is ever offered as a network
+  service, switch to `pypdf` (BSD) or comply with AGPL.
+- Candidate profile seed: where the original spec and the CV disagree, the CV wins (title "Full Stack Software
+  Engineer", graduation March 2027). Spec-only items are not seeded.
+
+### D10 – Frontend library versions (2026-12-11)
+Installed latest majors: React 19.3, Vite 8, TypeScript 7, Tailwind 4, Zod 4, Vitest 5, TanStack Router 1 (code-based
+routes, no code generation). UI primitives are hand-written in shadcn style (no Radix yet); add Radix when dialogs
+and menus are needed.
