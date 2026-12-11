@@ -1,0 +1,52 @@
+# Local development stack.
+#   Database only:                     docker compose up -d db
+#   Database + API + scheduler worker:  docker compose --profile app up -d --build
+# Ports are bound to 127.0.0.1 only. Ollama (Phase 2) runs on the host for GPU/Metal support.
+name: jobpilot
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: jobpilot
+      POSTGRES_USER: ${POSTGRES_USER:-jobpilot}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-d", "jobpilot", "-U", "${POSTGRES_USER:-jobpilot}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  api:
+    profiles: ["app"]
+    build: ./backend
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-jobpilot}:${POSTGRES_PASSWORD}@db:5432/jobpilot
+    command: ["sh", "-c", "flask db upgrade && flask seed && exec gunicorn --bind 0.0.0.0:5001 --workers 2 --timeout 60 run:app"]
+    ports:
+      - "127.0.0.1:5001:5001"
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  scheduler:
+    profiles: ["app"]
+    build: ./backend
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-jobpilot}:${POSTGRES_PASSWORD}@db:5432/jobpilot
+    command: ["flask", "scheduler", "run"]
+    depends_on:
+      api:
+        condition: service_started
+    restart: unless-stopped
+
+volumes:
+  pgdata:
