@@ -1,0 +1,121 @@
+"""Typed access to rows in app_settings."""
+
+from __future__ import annotations
+
+from datetime import datetime
+from typing import Any
+
+from pydantic import BaseModel, Field, field_validator
+
+from app.extensions import db
+from app.models import AppSetting
+from app.utils.time import ensure_utc, utcnow
+
+COLLECTION_KEY = "collection"
+HEARTBEAT_KEY = "scheduler_heartbeat"
+
+DEFAULT_TARGET_KEYWORDS = [
+    "developer",
+    "entwickler",
+    "engineer",
+    "software",
+    "frontend",
+    "backend",
+    "fullstack",
+    "web",
+    "programmer",
+    "programmierer",
+    "react",
+    "python",
+    "typescript",
+    "javascript",
+]
+DEFAULT_EXCLUDE_KEYWORDS = [
+    "sales",
+    "vertrieb",
+    "mechanical",
+    "maschinenbau",
+    "elektrotechnik",
+    "electrical",
+    "hardware",
+    "civil",
+    "bauingenieur",
+    "verfahrenstechn",
+    "field service",
+    "service engineer",
+    "servicetechniker",
+    "recruiter",
+    "process engineer",
+    "quality engineer",
+    "construction",
+]
+
+
+class CollectionSettings(BaseModel):
+    auto_sync_enabled: bool = True
+    interval_hours: int = Field(default=24, ge=1, le=168)
+    target_keywords: list[str] = Field(default_factory=lambda: list(DEFAULT_TARGET_KEYWORDS), max_length=100)
+    exclude_keywords: list[str] = Field(default_factory=lambda: list(DEFAULT_EXCLUDE_KEYWORDS), max_length=100)
+    countries: list[str] = Field(default_factory=lambda: ["DE"], max_length=30)
+    include_unknown_country: bool = True
+    inactive_after_days: int = Field(default=14, ge=3, le=90)
+
+    @field_validator("target_keywords", "exclude_keywords")
+    @classmethod
+    def _clean_keywords(cls, value: list[str]) -> list[str]:
+        cleaned: list[str] = []
+        for keyword in value:
+            keyword = keyword.strip().lower()[:60]
+            if keyword and keyword not in cleaned:
+                cleaned.append(keyword)
+        return cleaned
+
+    @field_validator("countries")
+    @classmethod
+    def _iso_codes(cls, value: list[str]) -> list[str]:
+        codes: list[str] = []
+        for code in value:
+            code = code.strip().upper()
+            if len(code) != 2 or not code.isalpha():
+                raise ValueError(f"not an ISO 3166-1 alpha-2 country code: {code!r}")
+            if code not in codes:
+                codes.append(code)
+        return codes
+
+
+def _get_row(key: str) -> AppSetting | None:
+    return db.session.execute(db.select(AppSetting).filter_by(key=key)).scalar_one_or_none()
+
+
+def _put(key: str, value: dict[str, Any]) -> None:
+    row = _get_row(key)
+    if row is None:
+        db.session.add(AppSetting(key=key, value=value))
+    else:
+        row.value = value
+
+
+def get_collection_settings() -> CollectionSettings:
+    row = _get_row(COLLECTION_KEY)
+    return CollectionSettings.model_validate(row.value if row else {})
+
+
+def save_collection_settings(settings: CollectionSettings) -> CollectionSettings:
+    _put(COLLECTION_KEY, settings.model_dump(mode="json"))
+    db.session.commit()
+    return settings
+
+
+def record_heartbeat() -> None:
+    _put(HEARTBEAT_KEY, {"at": utcnow().isoformat()})
+    db.session.commit()
+
+
+def last_heartbeat() -> datetime | None:
+    row = _get_row(HEARTBEAT_KEY)
+    if not row or not row.value.get("at"):
+        return None
+    try:
+        return ensure_utc(datetime.fromisoformat(row.value["at"]))
+    except ValueError:
+        return None
