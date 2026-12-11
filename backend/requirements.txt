@@ -1,0 +1,16 @@
+# Runtime dependencies for the JobPilot AI backend (Python 3.11+).
+Flask>=3.1,<4
+Flask-SQLAlchemy>=3.1,<4
+SQLAlchemy>=2.0.36,<3
+Flask-Migrate>=4.1,<5
+Flask-Cors>=5.0,<7
+flask-openapi3[swagger]>=4.0,<5
+pydantic>=2.9,<3
+pydantic-settings>=2.6,<3
+email-validator>=2.2,<3
+httpx>=0.28,<1
+APScheduler>=3.11,<4
+rapidfuzz>=3.10,<4
+psycopg[binary]>=3.2,<4
+python-dotenv>=1.0,<2
+gunicorn>=23,<24
