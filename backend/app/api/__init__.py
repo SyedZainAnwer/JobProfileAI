@@ -1,0 +1,14 @@
+from __future__ import annotations
+
+from flask_openapi3 import OpenAPI
+
+from app.api.responses import register_error_handlers
+from app.api.security import register_security
+from app.api.v1 import auth, health, jobs, settings, sync
+
+
+def register_api(app: OpenAPI) -> None:
+    register_security(app)
+    register_error_handlers(app)
+    for module in (health, auth, jobs, sync, settings):
+        app.register_api(module.bp)
