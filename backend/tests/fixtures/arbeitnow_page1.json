@@ -1,0 +1,42 @@
+{
+  "data": [
+    {
+      "slug": "frontend-developer-react-example-software-gmbh-munich-123",
+      "company_name": "Example Software GmbH",
+      "title": "Frontend Developer (m/w/d) React",
+      "description": "&lt;p&gt;We are looking for a &lt;strong&gt;Frontend Developer&lt;/strong&gt; with React and TypeScript experience to join our team.&lt;/p&gt;&lt;ul&gt;&lt;li&gt;Build user interfaces with React&lt;/li&gt;&lt;li&gt;Work with the product team&lt;/li&gt;&lt;/ul&gt;&lt;p&gt;You will work in a hybrid setup and you will have the experience to grow with the team and the product.&lt;/p&gt;",
+      "remote": false,
+      "url": "https://www.arbeitnow.com/jobs/companies/example-software-gmbh/frontend-developer-react-munich-123",
+      "tags": ["Software Development", "React"],
+      "job_types": ["Junior", "fulltime permanent"],
+      "location": "München, Bayern, Deutschland",
+      "created_at": 1796993722
+    },
+    {
+      "slug": "fullstack-entwickler-musterfirma-ag-ingolstadt-456",
+      "company_name": "Musterfirma AG",
+      "title": "Fullstack Entwickler Python / React (w/m/d)",
+      "description": "<p>Wir suchen eine Fullstack Entwicklerin oder einen Fullstack Entwickler für unser Team in Ingolstadt. Du arbeitest mit Python, Flask und React und bist für die Entwicklung unserer Plattform zuständig. Wir bieten dir eine unbefristete Stelle und ein tolles Team, mit dem du die Zukunft gestalten kannst.</p>",
+      "remote": false,
+      "url": "https://www.arbeitnow.com/jobs/companies/musterfirma-ag/fullstack-entwickler-ingolstadt-456",
+      "tags": [],
+      "job_types": ["Mid", "Vollzeit"],
+      "location": "Ingolstadt",
+      "created_at": 1796900000
+    },
+    {
+      "slug": "sales-manager-example-software-gmbh-berlin-789",
+      "company_name": "Example Software GmbH",
+      "title": "Sales Manager DACH",
+      "description": "<p>Sell our product.</p>",
+      "remote": true,
+      "url": "https://www.arbeitnow.com/jobs/companies/example-software-gmbh/sales-manager-789",
+      "tags": ["Sales"],
+      "job_types": [],
+      "location": "Berlin, Deutschland",
+      "created_at": 1796800000
+    }
+  ],
+  "links": {"first": "https://www.arbeitnow.com/api/job-board-api?page=1", "next": "https://www.arbeitnow.com/api/job-board-api?page=2"},
+  "meta": {"current_page": 1, "per_page": 3}
+}

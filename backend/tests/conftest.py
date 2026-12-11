@@ -1,0 +1,119 @@
+from __future__ import annotations
+
+import json
+from collections.abc import Callable
+from pathlib import Path
+from typing import Any
+
+import httpx
+import pytest
+
+from app import create_app
+from app.collectors.http import HttpClient
+from app.config import Settings
+from app.extensions import db
+from app.services import auth_service, seed_service
+
+FIXTURES = Path(__file__).parent / "fixtures"
+TEST_PASSWORD = "correct-horse-battery"
+
+
+def load_fixture(name: str) -> Any:
+    return json.loads((FIXTURES / name).read_text(encoding="utf-8"))
+
+
+@pytest.fixture
+def settings() -> Settings:
+    return Settings(
+        APP_ENV="testing",
+        SECRET_KEY="test-secret-key-that-is-long-enough-123456",
+        DATABASE_URL="sqlite://",
+        LOG_LEVEL="WARNING",
+        _env_file=None,
+    )
+
+
+@pytest.fixture
+def app(settings: Settings):
+    app = create_app(settings)
+    with app.app_context():
+        db.create_all()
+        yield app
+        db.session.remove()
+        db.drop_all()
+
+
+@pytest.fixture
+def seeded(app):
+    seed_service.seed_defaults()
+    return app
+
+
+@pytest.fixture
+def client(app):
+    return app.test_client()
+
+
+@pytest.fixture
+def auth_client(seeded):
+    """A logged-in test client that sends the CSRF header on every request."""
+    auth_service.throttle.reset("127.0.0.1")
+    auth_service.create_or_update_user("me@example.com", TEST_PASSWORD)
+    client = seeded.test_client()
+    response = client.post("/api/v1/auth/login", json={"email": "me@example.com", "password": TEST_PASSWORD})
+    assert response.status_code == 200, response.json
+    client.environ_base["HTTP_X_CSRF_TOKEN"] = response.json["data"]["csrf_token"]
+    return client
+
+
+Handler = Callable[[httpx.Request], httpx.Response]
+
+
+def make_http(routes: dict[str, Handler | list[Handler]]) -> HttpClient:
+    """HttpClient backed by an in-memory router keyed by URL path. Lists are consumed in order."""
+    calls: dict[str, int] = {}
+
+    def dispatch(request: httpx.Request) -> httpx.Response:
+        key = request.url.path
+        if key not in routes:
+            return httpx.Response(404, json={"error": "not found"})
+        handler = routes[key]
+        if isinstance(handler, list):
+            index = calls.get(key, 0)
+            calls[key] = index + 1
+            handler = handler[min(index, len(handler) - 1)]
+        return handler(request)
+
+    return HttpClient(transport=httpx.MockTransport(dispatch), sleep=lambda _: None, max_retries=2)
+
+
+@pytest.fixture
+def http_factory():
+    """Build a zero-arg factory for sync_service from a route table."""
+
+    def build(routes: dict[str, Handler | list[Handler]]) -> Callable[[], HttpClient]:
+        return lambda: make_http(routes)
+
+    return build
+
+
+def arbeitnow_routes(pages: list[dict[str, Any]] | None = None) -> dict[str, Handler]:
+    pages = pages if pages is not None else [load_fixture("arbeitnow_page1.json"), load_fixture("arbeitnow_page2.json")]
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        page = int(request.url.params.get("page", "1"))
+        if page <= len(pages):
+            return httpx.Response(200, json=pages[page - 1])
+        return httpx.Response(200, json={"data": [], "links": {"next": None}})
+
+    return {"/api/job-board-api": handler}
+
+
+def greenhouse_routes(boards: dict[str, Any]) -> dict[str, Handler]:
+    routes: dict[str, Handler] = {}
+    for token, payload in boards.items():
+        if isinstance(payload, int):
+            routes[f"/v1/boards/{token}/jobs"] = lambda _req, status=payload: httpx.Response(status)
+        else:
+            routes[f"/v1/boards/{token}/jobs"] = lambda _req, body=payload: httpx.Response(200, json=body)
+    return routes

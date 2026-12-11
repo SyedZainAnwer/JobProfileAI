@@ -1,0 +1,52 @@
+{
+  "jobs": [
+    {
+      "absolute_url": "https://job-boards.greenhouse.io/examplecorp/jobs/1001",
+      "data_compliance": [{"type": "gdpr", "requires_consent": false}],
+      "internal_job_id": 501,
+      "location": {"name": "Munich, Germany"},
+      "metadata": [{"id": 1, "name": "Recruiter", "value": "Jane Placeholder", "value_type": "short_text"}, {"id": 2, "name": "Recruiter Email", "value": "jane.placeholder@example.com", "value_type": "short_text"}],
+      "id": 1001,
+      "updated_at": "2026-12-01T10:00:00-05:00",
+      "requisition_id": "REQ-1",
+      "title": "Software Engineer, Frontend (all genders)",
+      "company_name": "ExampleCorp",
+      "first_published": "2026-11-20T09:30:00-05:00",
+      "language": "en",
+      "content": "&amp;lt;p&amp;gt;Join our &amp;lt;b&amp;gt;frontend&amp;lt;/b&amp;gt; team. Hybrid working from our Munich office.&amp;lt;/p&amp;gt;",
+      "departments": [{"id": 7, "name": "Engineering"}],
+      "offices": [{"id": 3, "name": "Munich"}]
+    },
+    {
+      "absolute_url": "https://job-boards.greenhouse.io/examplecorp/jobs/1002",
+      "internal_job_id": 502,
+      "location": {"name": "New York, NY, United States"},
+      "metadata": [],
+      "id": 1002,
+      "updated_at": "2026-12-02T10:00:00Z",
+      "title": "Backend Engineer",
+      "company_name": "ExampleCorp",
+      "first_published": "2026-11-25T09:30:00Z",
+      "language": "en",
+      "content": "&lt;p&gt;Backend role in New York.&lt;/p&gt;",
+      "departments": [],
+      "offices": []
+    },
+    {
+      "absolute_url": "https://job-boards.greenhouse.io/examplecorp/jobs/1003",
+      "internal_job_id": 503,
+      "location": {"name": "Remote - Germany"},
+      "metadata": [],
+      "id": 1003,
+      "updated_at": "2026-12-03T10:00:00Z",
+      "title": "Senior Backend Engineer",
+      "company_name": "ExampleCorp",
+      "first_published": null,
+      "language": "en",
+      "content": "&lt;p&gt;Remote within Germany.&lt;/p&gt;",
+      "departments": [],
+      "offices": []
+    }
+  ],
+  "meta": {"total": 3}
+}

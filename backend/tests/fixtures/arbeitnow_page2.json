@@ -1,0 +1,30 @@
+{
+  "data": [
+    {
+      "slug": "junior-software-engineer-remote-sample-labs-321",
+      "company_name": "Sample Labs UG (haftungsbeschränkt)",
+      "title": "Junior Software Engineer",
+      "description": "<p>Remote-first team building developer tools.</p>",
+      "remote": true,
+      "url": "https://www.arbeitnow.com/jobs/companies/sample-labs/junior-software-engineer-321",
+      "tags": ["TypeScript"],
+      "job_types": ["Entry"],
+      "location": "Remote",
+      "created_at": null
+    },
+    {
+      "slug": "",
+      "company_name": "Broken Listing GmbH",
+      "title": "Developer",
+      "description": "",
+      "remote": false,
+      "url": "https://www.arbeitnow.com/jobs/broken",
+      "tags": [],
+      "job_types": [],
+      "location": "Hamburg",
+      "created_at": 1796700000
+    }
+  ],
+  "links": {"next": null},
+  "meta": {"current_page": 2, "per_page": 3}
+}
