@@ -23,12 +23,14 @@ def load_fixture(name: str) -> Any:
 
 
 @pytest.fixture
-def settings() -> Settings:
+def settings(tmp_path) -> Settings:
     return Settings(
         APP_ENV="testing",
         SECRET_KEY="test-secret-key-that-is-long-enough-123456",
         DATABASE_URL="sqlite://",
         LOG_LEVEL="WARNING",
+        DATA_DIR=str(tmp_path / "data"),
+        EMBEDDINGS_ENABLED="false",
         _env_file=None,
     )
 
@@ -64,6 +66,42 @@ def auth_client(seeded):
     assert response.status_code == 200, response.json
     client.environ_base["HTTP_X_CSRF_TOKEN"] = response.json["data"]["csrf_token"]
     return client
+
+
+def profile_data() -> dict[str, Any]:
+    """Synthetic candidate profile (tests never use real CV data)."""
+    return load_fixture("profile.json")
+
+
+@pytest.fixture
+def with_profile(seeded):
+    from app.schemas.profile import ProfileIn
+    from app.services import profile_service
+
+    auth_service.create_or_update_user("me@example.com", TEST_PASSWORD)
+    profile_service.replace_profile(ProfileIn.model_validate(profile_data()))
+    return seeded
+
+
+class FakeEmbedder:
+    """Deterministic bag-of-words embedder: texts sharing words are similar. No model download."""
+
+    model_name = "fake-embedder"
+    dims = 64
+
+    def encode(self, texts):
+        import re
+        import zlib
+
+        from app.ai.embeddings import normalize
+
+        vectors = []
+        for text in texts:
+            vector = [0.0] * self.dims
+            for word in re.findall(r"[a-z0-9]+", text.lower()):
+                vector[zlib.crc32(word.encode()) % self.dims] += 1.0
+            vectors.append(normalize(vector) if any(vector) else [1.0] + [0.0] * (self.dims - 1))
+        return vectors
 
 
 Handler = Callable[[httpx.Request], httpx.Response]

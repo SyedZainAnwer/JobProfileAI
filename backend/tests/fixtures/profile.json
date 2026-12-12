@@ -1,0 +1,67 @@
+{
+  "full_name": "Alex Example",
+  "headline": "Full-stack developer (React, TypeScript, Python)",
+  "summary": "Computer science student building web applications with React and Flask.",
+  "location": "Ingolstadt, Germany",
+  "target_titles": ["Frontend Developer", "Full-Stack Developer", "Software Engineer", "Junior Software Developer"],
+  "preferred_locations": ["Ingolstadt", "München", "Nürnberg"],
+  "preferred_countries": ["DE"],
+  "work_modes": ["remote", "hybrid", "onsite"],
+  "employment_types": ["full_time"],
+  "willing_to_relocate": null,
+  "salary_min": null,
+  "salary_currency": "EUR",
+  "preferred_technologies": ["React"],
+  "excluded_technologies": [],
+  "excluded_companies": [],
+  "excluded_keywords": [],
+  "skills": [
+    {"name": "TypeScript", "level": "advanced"},
+    {"name": "React"},
+    {"name": "Python"},
+    {"name": "Flask"},
+    {"name": "PostgreSQL"},
+    {"name": "Docker", "level": "beginner"}
+  ],
+  "experiences": [
+    {
+      "company": "Example Software GmbH",
+      "title": "Software Engineer",
+      "location": "Ingolstadt",
+      "employment_type": "working_student",
+      "start_date": "2024-05-01",
+      "is_current": true,
+      "highlights": [
+        "Built a React and TypeScript single-page application for reviewing documents.",
+        "Designed REST API endpoints with Flask and SQLAlchemy."
+      ],
+      "technologies": ["React", "TypeScript", "Flask", "SQLAlchemy"]
+    },
+    {
+      "company": "Sample Web Agency",
+      "title": "Junior Web Developer",
+      "employment_type": "full_time",
+      "start_date": "2022-08-01",
+      "end_date": "2023-10-31",
+      "highlights": ["Developed UI components with Next.js and Tailwind CSS."],
+      "technologies": ["Next.js", "Tailwind CSS"]
+    }
+  ],
+  "education": [
+    {
+      "institution": "Example University of Applied Sciences",
+      "degree": "B.Sc. Computer Science",
+      "degree_level": "bachelor",
+      "field_of_study": "Computer Science",
+      "status": "in_progress",
+      "end_date": "2027-03-31"
+    }
+  ],
+  "projects": [
+    {"name": "Booking demo", "description": "Room booking web app", "technologies": ["Next.js", "MongoDB"]}
+  ],
+  "languages": [
+    {"language": "English", "level": "fluent"},
+    {"language": "German", "level": "a2"}
+  ]
+}
