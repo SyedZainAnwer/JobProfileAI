@@ -23,6 +23,7 @@ import type {
   DocumentSummary,
   DocumentType,
   GenerateRequest,
+  InterviewPrep,
   MatchDetail,
   MatchingStatus,
   MatchingWeights,
@@ -169,4 +170,19 @@ export const dashboardApi = {
     apiRequest<DashboardStats>("/dashboard/stats", { query: { range }, signal }).then((r) => r.data),
   aiSummary: (range: DashboardRange) =>
     apiRequest<AiSummary>("/dashboard/insights/ai", { method: "POST", body: { range } }).then((r) => r.data),
+};
+
+export const interviewApi = {
+  get: (applicationId: number) =>
+    apiRequest<InterviewPrep | null>(`/applications/${applicationId}/interview-prep`).then((r) => r.data),
+  build: (applicationId: number, useAi: boolean) =>
+    apiRequest<InterviewPrep>(`/applications/${applicationId}/interview-prep`, {
+      method: "POST",
+      body: { use_ai: useAi },
+    }).then((r) => r.data),
+  saveNotes: (applicationId: number, notes: Record<string, string>) =>
+    apiRequest<InterviewPrep>(`/applications/${applicationId}/interview-prep/notes`, {
+      method: "PATCH",
+      body: { notes },
+    }).then((r) => r.data),
 };

@@ -644,3 +644,31 @@ export interface AiSummary {
   model: string;
   generated_at: string;
 }
+
+export type PrepCategory = "introduction" | "motivation" | "experience" | "role" | "technical" | "gap" | "behavioural";
+
+export interface PrepQuestion {
+  key: string;
+  category: PrepCategory;
+  question: string;
+  reason: string;
+  talking_points: string[];
+  sample_answer: string | null;
+}
+
+export interface InterviewPrep {
+  application_id: number;
+  content: {
+    job_title: string;
+    company: string;
+    questions: PrepQuestion[];
+    gaps: { skill: string; required: boolean; related: string | null; suggestion: string }[];
+    questions_to_ask: string[];
+  };
+  notes: Record<string, string>;
+  warnings: string[];
+  method: "rules" | "llm";
+  model: string | null;
+  generated_at: string;
+  profile_changed: boolean;
+}

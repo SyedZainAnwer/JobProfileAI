@@ -19,6 +19,7 @@ import {
   toFormValues,
   type ApplicationFormValues,
 } from "./applicationSchema";
+import { InterviewPrepCard } from "./components/InterviewPrepCard";
 import { RemindersPanel } from "./components/RemindersPanel";
 import { Timeline } from "./components/Timeline";
 import { STATUS_LABELS, STATUS_TONES, STATUSES } from "./labels";
@@ -117,6 +118,7 @@ function Detail({ application: a }: { application: ApplicationDetail }) {
       <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_380px]">
         <div className="space-y-4">
           <DetailsForm key={a.updated_at} application={a} />
+          <InterviewPrepCard applicationId={a.id} />
           {a.description_snapshot && (
             <Card>
               <details className="px-5 py-4">
