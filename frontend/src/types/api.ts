@@ -78,6 +78,7 @@ export interface MatchSummary {
 }
 
 export interface JobDetail extends JobSummary {
+  application?: { id: number; status: ApplicationStatus } | null;
   region: string | null;
   company_website: string | null;
   description_text: string | null;
@@ -440,4 +441,138 @@ export interface GenerateRequest {
   language: DocumentLanguage;
   template?: string | null;
   use_ai: boolean;
+}
+
+// --- Application tracker --------------------------------------------------------------------------------------
+
+export type ApplicationStatus =
+  | "interested"
+  | "preparing"
+  | "applied"
+  | "recruiter_screening"
+  | "technical_interview"
+  | "final_interview"
+  | "offer"
+  | "rejected"
+  | "withdrawn";
+
+export type ApplicationEventType =
+  | "job_saved"
+  | "application_started"
+  | "documents_generated"
+  | "documents_linked"
+  | "application_submitted"
+  | "recruiter_contacted"
+  | "interview_scheduled"
+  | "interview_completed"
+  | "offer_received"
+  | "rejection_received"
+  | "withdrawn"
+  | "status_changed"
+  | "followed_up"
+  | "note";
+
+export type ReminderKind = "follow_up" | "interview" | "review" | "custom";
+
+export interface Reminder {
+  id: number;
+  application_id: number;
+  kind: ReminderKind;
+  title: string;
+  due_at: string;
+  automatic: boolean;
+  done_at: string | null;
+}
+
+export interface ReminderWithApplication extends Reminder {
+  application: { id: number; company: string; job_title: string; status: ApplicationStatus };
+}
+
+export interface ApplicationEvent {
+  id: number;
+  event_type: ApplicationEventType;
+  occurred_at: string;
+  from_status: ApplicationStatus | null;
+  to_status: ApplicationStatus | null;
+  note: string | null;
+  automatic: boolean;
+}
+
+export interface ApplicationSummary {
+  id: number;
+  job_id: number | null;
+  company: string;
+  job_title: string;
+  status: ApplicationStatus;
+  position: number;
+  match_score: number | null;
+  applied_on: string | null;
+  follow_up_on: string | null;
+  next_interview_at: string | null;
+  next_reminder: Reminder | null;
+  overdue_reminders: number;
+  updated_at: string;
+}
+
+export interface DocumentRef {
+  id: number;
+  doc_type: DocumentType;
+  version: number;
+  language: DocumentLanguage;
+  approved_at: string | null;
+}
+
+export interface ApplicationDetail extends ApplicationSummary {
+  job_url: string | null;
+  description_snapshot: string | null;
+  job_active: boolean | null;
+  cv_document: DocumentRef | null;
+  cover_letter_document: DocumentRef | null;
+  recruiter_name: string | null;
+  recruiter_email: string | null;
+  recruiter_phone: string | null;
+  interview_notes: string | null;
+  salary_offered: string | number | null;
+  salary_currency: string | null;
+  notes: string | null;
+  created_at: string;
+  events: ApplicationEvent[];
+  reminders: Reminder[];
+}
+
+export interface ApplicationCreate {
+  job_id?: number;
+  company?: string;
+  job_title?: string;
+  job_url?: string | null;
+  description?: string | null;
+  status?: ApplicationStatus;
+  notes?: string | null;
+}
+
+export type ApplicationPatch = Partial<{
+  status: ApplicationStatus;
+  company: string;
+  job_title: string;
+  job_url: string | null;
+  applied_on: string | null;
+  follow_up_on: string | null;
+  cv_document_id: number | null;
+  cover_letter_document_id: number | null;
+  recruiter_name: string | null;
+  recruiter_email: string | null;
+  recruiter_phone: string | null;
+  next_interview_at: string | null;
+  interview_notes: string | null;
+  salary_offered: number | null;
+  salary_currency: string | null;
+  notes: string | null;
+}>;
+
+export interface ReminderSettings {
+  follow_up_days: number;
+  review_after_days: number;
+  interview_hours_before: number;
+  hour_of_day: number;
+  timezone: string;
 }

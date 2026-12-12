@@ -1,12 +1,12 @@
 import { createRootRoute, createRoute, createRouter, lazyRouteComponent } from "@tanstack/react-router";
 
 import { AppShell } from "@/components/layout/AppShell";
+import { ApplicationsPage } from "@/features/applications/ApplicationsPage";
 import { DashboardPage } from "@/features/dashboard/DashboardPage";
 import { DiscoverJobsPage } from "@/features/jobs/DiscoverJobsPage";
 import { JobDetailPage } from "@/features/jobs/JobDetailPage";
 import { SavedJobsPage } from "@/features/jobs/SavedJobsPage";
 import { jobSearchSchema } from "@/features/jobs/search";
-import { ComingSoonPage } from "@/features/placeholder/ComingSoonPage";
 import { ProfilePage } from "@/features/profile/ProfilePage";
 import { SettingsPage } from "@/features/settings/SettingsPage";
 import { studioSearchSchema } from "@/features/studio/search";
@@ -32,16 +32,19 @@ const jobsRoute = createRoute({
 
 const jobDetailRoute = createRoute({ getParentRoute: () => rootRoute, path: "/jobs/$jobId", component: JobDetailPage });
 
-const placeholder = (path: string, title: string, phase: number, description: string) =>
-  createRoute({
-    getParentRoute: () => rootRoute,
-    path,
-    component: () => <ComingSoonPage title={title} phase={phase} description={description} />,
-  });
-
 const settingsRoute = createRoute({ getParentRoute: () => rootRoute, path: "/settings", component: SettingsPage });
 const savedRoute = createRoute({ getParentRoute: () => rootRoute, path: "/saved", component: SavedJobsPage });
 const profileRoute = createRoute({ getParentRoute: () => rootRoute, path: "/profile", component: ProfilePage });
+const applicationsRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/applications",
+  component: ApplicationsPage,
+});
+const applicationDetailRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/applications/$applicationId",
+  component: lazyRouteComponent(() => import("@/features/applications/ApplicationDetailPage"), "ApplicationDetailPage"),
+});
 const studioRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/studio",
@@ -56,7 +59,8 @@ const routeTree = rootRoute.addChildren([
   jobDetailRoute,
   savedRoute,
   studioRoute,
-  placeholder("/applications", "My applications", 4, "Track applications on a Kanban board with reminders."),
+  applicationsRoute,
+  applicationDetailRoute,
   profileRoute,
   settingsRoute,
 ]);

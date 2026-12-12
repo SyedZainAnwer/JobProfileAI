@@ -15,6 +15,7 @@ import {
 } from "@/lib/format";
 import { ApiError } from "@/services/api/client";
 
+import { TrackButton } from "../applications/components/TrackButton";
 import { MatchPanel } from "./components/MatchPanel";
 import { SaveButton } from "./components/SaveButton";
 import { SourceAttribution } from "./components/SourceAttribution";
@@ -89,6 +90,7 @@ export function JobDetailPage() {
         </div>
         <div className="flex flex-wrap items-center gap-2">
         <SaveButton job={data} size="md" />
+        <TrackButton job={data} />
         <Link
           to="/studio"
           search={{ jobId: data.id }}

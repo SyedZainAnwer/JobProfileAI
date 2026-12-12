@@ -123,6 +123,20 @@ export function formatDate(iso: string | null | undefined): string | null {
   return Number.isNaN(date.getTime()) ? null : DATE.format(date);
 }
 
+const DATE_TIME = new Intl.DateTimeFormat("en-GB", {
+  day: "numeric",
+  month: "short",
+  year: "numeric",
+  hour: "2-digit",
+  minute: "2-digit",
+});
+
+export function formatDateTime(iso: string | null | undefined): string | null {
+  if (!iso) return null;
+  const date = new Date(iso);
+  return Number.isNaN(date.getTime()) ? null : DATE_TIME.format(date);
+}
+
 export function formatSalary(salary: Salary | null): string | null {
   if (!salary || (salary.min === null && salary.max === null)) return null;
   const currency = salary.currency ?? "EUR";

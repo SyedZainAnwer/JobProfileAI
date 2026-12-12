@@ -1,5 +1,15 @@
 import type {
   AiStatus,
+  ApplicationCreate,
+  ApplicationDetail,
+  ApplicationEvent,
+  ApplicationEventType,
+  ApplicationPatch,
+  ApplicationStatus,
+  ApplicationSummary,
+  Reminder,
+  ReminderSettings,
+  ReminderWithApplication,
   CollectionRun,
   CollectionSettings,
   CvDocument,
@@ -118,4 +128,35 @@ export const documentsApi = {
   setApproval: (id: number, approved: boolean) =>
     apiRequest<DocumentDetail>(`/documents/${id}/approval`, { method: "PUT", body: { approved } }).then((r) => r.data),
   exportUrl: (id: number, format: "pdf" | "docx") => `/api/v1/documents/${id}/export?format=${format}`,
+};
+
+export const applicationsApi = {
+  list: () => apiRequest<ApplicationSummary[]>("/applications").then((r) => r.data),
+  get: (id: number) => apiRequest<ApplicationDetail>(`/applications/${id}`).then((r) => r.data),
+  create: (body: ApplicationCreate) =>
+    apiRequest<ApplicationDetail>("/applications", { method: "POST", body }).then((r) => r.data),
+  update: (id: number, body: ApplicationPatch) =>
+    apiRequest<ApplicationDetail>(`/applications/${id}`, { method: "PATCH", body }).then((r) => r.data),
+  move: (id: number, status: ApplicationStatus, position: number) =>
+    apiRequest<ApplicationSummary>(`/applications/${id}/move`, { method: "POST", body: { status, position } }).then(
+      (r) => r.data,
+    ),
+  remove: (id: number) => apiRequest<{ deleted: boolean }>(`/applications/${id}`, { method: "DELETE" }),
+  addEvent: (id: number, body: { event_type: ApplicationEventType; note: string | null; occurred_at?: string }) =>
+    apiRequest<ApplicationEvent>(`/applications/${id}/events`, { method: "POST", body }).then((r) => r.data),
+  addReminder: (id: number, body: { title: string; due_at: string }) =>
+    apiRequest<Reminder>(`/applications/${id}/reminders`, { method: "POST", body }).then((r) => r.data),
+};
+
+export const remindersApi = {
+  list: async (state: "open" | "done" | "all" = "open") => {
+    const response = await apiRequest<ReminderWithApplication[]>("/reminders", { query: { state } });
+    return { items: response.data, overdue: Number((response.meta as { overdue?: number } | undefined)?.overdue ?? 0) };
+  },
+  update: (id: number, body: { done?: boolean; due_at?: string; title?: string }) =>
+    apiRequest<Reminder>(`/reminders/${id}`, { method: "PATCH", body }).then((r) => r.data),
+  remove: (id: number) => apiRequest<{ deleted: boolean }>(`/reminders/${id}`, { method: "DELETE" }),
+  getSettings: () => apiRequest<ReminderSettings>("/settings/reminders").then((r) => r.data),
+  putSettings: (body: ReminderSettings) =>
+    apiRequest<ReminderSettings>("/settings/reminders", { method: "PUT", body }).then((r) => r.data),
 };
