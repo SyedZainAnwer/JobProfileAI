@@ -1,7 +1,7 @@
 # Local development stack.
 #   Database only:                     docker compose up -d db
 #   Database + API + scheduler worker:  docker compose --profile app up -d --build
-# Ports are bound to 127.0.0.1 only. Ollama (Phase 2) runs on the host for GPU/Metal support.
+# Ports are bound to 127.0.0.1 only. Ollama runs on the host (GPU/Metal support): `ollama serve`.
 name: jobpilot
 
 services:
@@ -28,7 +28,13 @@ services:
     env_file: .env
     environment:
       DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-jobpilot}:${POSTGRES_PASSWORD}@db:5432/jobpilot
-    command: ["sh", "-c", "flask db upgrade && flask seed && exec gunicorn --bind 0.0.0.0:5001 --workers 2 --timeout 60 run:app"]
+      DATA_DIR: /data
+      OLLAMA_URL: http://host.docker.internal:11434
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - appdata:/data
+    command: ["sh", "-c", "flask db upgrade && flask seed && exec gunicorn --bind 0.0.0.0:5001 --workers 2 --timeout 200 run:app"]
     ports:
       - "127.0.0.1:5001:5001"
     depends_on:
@@ -38,10 +44,21 @@ services:
 
   scheduler:
     profiles: ["app"]
-    build: ./backend
+    build:
+      context: ./backend
+      args:
+        INSTALL_ML: "true"
     env_file: .env
     environment:
       DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-jobpilot}:${POSTGRES_PASSWORD}@db:5432/jobpilot
+      DATA_DIR: /data
+      HF_HOME: /cache/huggingface
+      OLLAMA_URL: http://host.docker.internal:11434
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - appdata:/data
+      - modelcache:/cache
     command: ["flask", "scheduler", "run"]
     depends_on:
       api:
@@ -50,3 +67,5 @@ services:
 
 volumes:
   pgdata:
+  appdata:
+  modelcache:
