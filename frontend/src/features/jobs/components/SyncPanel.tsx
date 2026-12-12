@@ -60,6 +60,47 @@ function RunSummary({ run }: { run: CollectionRun }) {
   );
 }
 
+/** Live progress of a queued or running collection run (counters are saved every 50 listings). */
+export function ActiveRunProgress({ run }: { run: CollectionRun }) {
+  if (run.status === "queued") {
+    return (
+      <p className="flex items-center gap-2 text-sm text-muted">
+        <RefreshCw aria-hidden className="size-4 animate-spin text-accent" />
+        Sync queued, waiting for the worker…
+      </p>
+    );
+  }
+  return (
+    <div className="space-y-1.5" aria-live="polite">
+      <p className="flex items-center gap-2 text-sm text-muted">
+        <RefreshCw aria-hidden className="size-4 animate-spin text-accent" />
+        Collecting jobs…
+      </p>
+      {run.source_results.length > 0 && (
+        <ul className="space-y-1 pl-6 text-sm text-muted">
+          {run.source_results.map((r) => (
+            <li key={r.source.key} className="flex flex-wrap items-center gap-x-2">
+              <span className="font-medium text-fg">{r.source.name}</span>
+              {r.status === "running" ? (
+                <span>
+                  {r.fetched.toLocaleString("en")} processed · {r.created.toLocaleString("en")} new
+                </span>
+              ) : (
+                <>
+                  <Badge tone={STATUS_TONE[r.status]}>{r.status}</Badge>
+                  <span>
+                    {r.fetched.toLocaleString("en")} processed · {r.created.toLocaleString("en")} new
+                  </span>
+                </>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
 export function SyncPanel() {
   const status = useSyncStatus();
   const startSync = useStartSync();
@@ -77,10 +118,7 @@ export function SyncPanel() {
           ) : status.isError ? (
             <p className="text-sm text-danger">{errorMessage(status.error)}</p>
           ) : active ? (
-            <p className="flex items-center gap-2 text-sm text-muted">
-              <RefreshCw aria-hidden className="size-4 animate-spin text-accent" />
-              {active.status === "queued" ? "Sync queued, waiting for the worker…" : "Collecting jobs…"}
-            </p>
+            <ActiveRunProgress run={active} />
           ) : latest ? (
             <RunSummary run={latest} />
           ) : (
