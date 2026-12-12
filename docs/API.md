@@ -11,7 +11,7 @@ Base path `/api/v1`. Live OpenAPI: `http://localhost:5001/api/docs` (JSON at `/a
 - `401 unauthorized`, `403 csrf_failed`, `404 not_found`, `429 too_many_attempts`, `500 internal_error`.
 - Timestamps are ISO-8601 UTC. Unknown values are `null` (or `"unknown"` for enums).
 
-## Endpoints (Phase 1)
+## Endpoints
 
 | Method | Path | Description |
 |---|---|---|
@@ -62,7 +62,27 @@ Base path `/api/v1`. Live OpenAPI: `http://localhost:5001/api/docs` (JSON at `/a
 }
 ```
 
+### Profile and matching (Phase 2)
+
+| Method | Path | Notes |
+|---|---|---|
+| GET | `/profile` | The candidate profile, or `null` |
+| PUT | `/profile` | Replace the whole profile (validated; lists are rebuilt in the given order) |
+| GET / POST | `/profile/cv` | List CVs / upload a PDF (`multipart/form-data`, field `file`); returns extracted text and suggestions |
+| GET / DELETE | `/profile/cv/{id}` | CV with extracted text / delete it (file and row) |
+| GET | `/profile/cv/{id}/file` | Download the PDF (attachment, `no-store`) |
+| GET | `/jobs/{id}/match` | Full breakdown; scores the job on demand. `404 no_profile` without profile |
+| POST | `/jobs/{id}/analyze` | `{requirements, explanation}` via Ollama. `503 llm_unavailable`, `502 llm_invalid_output` |
+| PATCH | `/jobs/{id}/match` | `{recommendation: strong\|good\|possible\|low\|null, note}` – your override |
+| PUT / DELETE | `/jobs/{id}/saved` | Save (`{note}`) / unsave |
+| GET / PUT | `/settings/matching` | `{weights: {technical, experience, education, location_language, salary_employment}}`, sum 100 |
+| GET | `/matching/status` | `{profile_exists, total_jobs, scored_jobs, pending_jobs, embeddings}` |
+| GET | `/ai/status` | Availability of the embedding model and Ollama |
+
+`GET /jobs` additionally accepts `sort=score|salary`, `min_score`, `recommendation`, `skill`, `graduate_friendly`,
+`saved`; each job carries `match` (`score`, `recommendation`, `effective_recommendation`, `overridden`, `coverage`,
+`up_to_date`), `saved` and `skills`. The spec's `GET /matches` is covered by `GET /jobs?sort=score`.
+
 ## Planned (later phases)
 
-`POST /jobs/{id}/analyze`, `GET /matches`, `GET|PUT /profile`, `/applications`, `/documents/generate`,
-`GET /documents`, `GET /dashboard/stats`.
+`/applications`, `/documents/generate`, `GET /documents`, `GET /dashboard/stats`.

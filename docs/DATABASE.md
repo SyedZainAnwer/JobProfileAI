@@ -73,10 +73,29 @@ Indexes: `(is_active, published_at)`, `company_normalized`, `city`, `fingerprint
 ### `collection_run_sources`
 Per-source result of a run: `run_id` (FK, cascade), `source_id`, `status`, timestamps, `error_message`, same counters.
 
+## Phase 2 tables
+
+- `candidate_profiles` – one per user (`user_id` unique). Basics plus matching preferences (target titles,
+  preferred cities/countries, work modes, employment types, relocation, minimum salary, preferred/excluded
+  technologies, excluded companies/keywords, work authorisation). Lists are JSON(B).
+- `profile_skills` (unique profile + name; optional level), `profile_experiences` (dates, `is_current`,
+  `employment_type` – student/part-time count half towards years of experience, `highlights`, `technologies`),
+  `profile_education` (`degree_level`, `status`; `end_date` is the expected date while in progress),
+  `profile_projects`, `profile_languages` (unique profile + language; CEFR level, `fluent`, `native`).
+  Child rows carry `position` for ordering and are replaced as a whole on `PUT /profile`.
+- `cv_documents` – uploaded PDFs: display name, random `stored_name`, size, SHA-256, page count, extracted text,
+  `is_master`.
+- `job_analyses` – one per job: extracted `requirements` (JSON), `method` (`rules`/`llm`), `version`, `model`,
+  the job `content_hash` it was made from.
+- `job_skills` – canonical skills per job (`required` flag), denormalised from the analysis for filtering/facets.
+- `job_matches` – one per job: `overall_score`, `coverage`, `recommendation`, `breakdown` (JSON with categories,
+  skills, concerns, caps, summary), `semantic_similarity`, `inputs_hash`, `profile_signature`, `job_content_hash`;
+  `ai_explanation` (+ the inputs hash it was made for); the user's `recommendation_override` and `override_note`.
+- `saved_jobs` – one per job, optional note.
+
 ## Planned tables
 
 | Phase | Tables |
 |---|---|
-| 2 | `candidate_profiles`, `experiences`, `education`, `skills`, `projects`, `languages`, `profile_preferences`, `job_requirements`, `job_embeddings`, `job_matches` (unique job + profile version), `saved_jobs` |
 | 3 | `documents` (unique job + type + version; never overwritten) |
 | 4 | `applications`, `application_events`, `reminders` |

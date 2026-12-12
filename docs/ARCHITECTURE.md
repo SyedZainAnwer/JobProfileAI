@@ -72,9 +72,39 @@ Feature folders (`features/jobs`, `features/settings`, …) contain pages, compo
 `services/api` is the only place that calls `fetch`. Filters live in URL search params (validated with Zod), so
 views are shareable and survive reloads. Theme tokens are CSS variables with light and dark values.
 
-## Planned AI layer (Phase 2)
+## Matching
 
-`app/ai/` will expose `LLMProvider` (Ollama implementation, fake for tests) and `EmbeddingProvider`
-(Sentence Transformers). Model names come from configuration. All LLM outputs are parsed into Pydantic schemas;
-invalid output falls back to rule-based results. If Ollama is unavailable, scoring still works (embeddings and
-rules), and only explanations and generated text are disabled.
+Flow per job (worker: `matching_service.refresh_stale()` each idle tick; CLI: `flask jobs match`):
+
+1. **Requirements** (`app/matching/requirements.py`): rule-based extraction from the plain-text description.
+   Section headings decide required vs. nice-to-have skills; benefits sections are ignored. Years of experience,
+   degree level, languages (with CEFR level where stated), responsibilities and graduate-friendliness are
+   extracted only when present. A German description without explicit language requirements implies German
+   (flagged as *inferred*). Skills come from a dictionary of canonical skills with aliases (`skills.py`).
+2. **Semantic similarity** (optional, `semantic.py`): profile and job are split into short chunks (experience
+   bullets, project descriptions; requirement/task lines). For each job chunk the closest profile chunk is found;
+   the mean is calibrated to 0..1. The closest profile chunks are shown as "your most relevant experience".
+3. **Scoring** (`scoring.py`, pure functions): five weighted categories (default 35/25/15/15/10, configurable).
+   Each category consists of components with a status: *confirmed*, *partial*, *missing* (not stated) or
+   *mismatch*. Missing components are left out; a category without information is left out of the overall score.
+   `coverage` = share of the weight backed by information. Adjustments, each shown to the user:
+   - little information pulls the score part of the way towards neutral (50) and prevents "strong match";
+   - an unmet stated requirement (country, required language level, degree, enrolment) caps at 59 ("possible");
+   - a posting in a language you speak below B1 caps at 74 ("good");
+   - excluded technologies/companies/keywords cap at 39 ("low priority").
+   Recommendation: ≥75 strong, ≥60 good, ≥45 possible, else low. The user can override it; the override survives
+   recomputation.
+4. **Caching**: `job_matches.profile_signature` hashes profile, weights, scoring/rules version, embedding model and
+   the current month; a match is recomputed when that or the job content changes. The web process never loads the
+   embedding model: when it scores a job on demand it reuses a still-valid semantic value or marks the match
+   `pending` for the worker.
+
+**LLM (optional, on demand)** – `POST /jobs/{id}/analyze` asks Ollama (`app/ai/`) to (a) extract requirements and
+(b) explain the computed match. The job description is wrapped in `<job_posting>` tags and declared untrusted;
+answers must match a JSON schema and every value is grounded against the job text (skills not found in the posting,
+years not mentioned, etc. are dropped). The explanation prompt contains only the computed facts, not the raw posting.
+The LLM never sets scores. If Ollama is down, everything else keeps working.
+
+**CV upload** – PDF only (magic bytes), ≤ 10 MB, ≤ 15 pages, stored as `DATA_DIR/uploads/cv/<random>.pdf`
+(mode 600), text extracted with PyMuPDF. Skills/languages found in the CV but not in the profile are *suggested*;
+nothing is added without the user's confirmation.

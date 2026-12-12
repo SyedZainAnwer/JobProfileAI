@@ -3,14 +3,14 @@
 A local-first, AI-assisted job search assistant: it collects software vacancies from public job APIs, ranks them
 against your profile, helps prepare factual applications and tracks them. It never submits applications for you.
 
-**Status:** Phase 1 (job discovery) is implemented. See [docs/ROADMAP.md](docs/ROADMAP.md).
+**Status:** Phase 1 (job discovery) and Phase 2 (profile and matching) are implemented. See [docs/ROADMAP.md](docs/ROADMAP.md).
 
 | Layer | Stack |
 |---|---|
 | Frontend | React 19, TypeScript, Vite, Tailwind CSS 4, TanStack Router + Query, Zustand, React Hook Form, Zod |
 | Backend | Python 3.11, Flask (flask-openapi3), SQLAlchemy 2, Alembic (Flask-Migrate), Pydantic 2, APScheduler |
 | Database | PostgreSQL 16 (SQLite only in automated tests) |
-| AI (Phase 2) | Ollama (local LLM) + Sentence Transformers, behind a provider interface |
+| AI (optional, local) | Sentence Transformers (semantic similarity) + Ollama (requirement extraction, explanations) |
 
 ## Prerequisites
 
@@ -34,6 +34,7 @@ cd backend
 python3.11 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements-dev.txt
+pip install -r requirements-ml.txt   # optional: semantic matching (PyTorch, ~1-2 GB)
 flask db upgrade          # create tables
 flask seed                # default job sources + settings (safe to re-run)
 flask create-user         # prompts for e-mail and password (min. 10 characters)
@@ -57,6 +58,31 @@ npm --prefix frontend run dev
 ```
 
 Collect jobs once from the command line, without the worker: `flask jobs sync` (or `flask jobs sync --source arbeitnow`).
+
+### Your profile and match scores
+
+Every job is scored against your candidate profile (page **My profile**). Create it in the UI, or import a JSON file
+(format: [docs/profile_seed.example.json](docs/profile_seed.example.json)). Keep personal files in `data/`, which is
+git-ignored:
+
+```bash
+flask profile import ../data/profile_seed.json   # create or replace the profile
+flask profile export > ../data/profile_backup.json
+flask jobs match                                  # score all jobs now (the worker also does this in the background)
+```
+
+The worker re-scores jobs automatically when the profile, the weights or a job changes. Scores are computed in
+Python, reproducibly; see [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#matching).
+
+**Optional local AI**
+
+- *Semantic similarity:* `pip install -r requirements-ml.txt`. On first use the worker downloads
+  `paraphrase-multilingual-MiniLM-L12-v2` (~470 MB) from Hugging Face; after that everything runs offline.
+- *Ollama* (requirement extraction and plain-language explanations, button "Analyse with local AI" on a job):
+  install from <https://ollama.com>, then `ollama pull qwen3:4b` and keep `ollama serve` running. Profile data is
+  only sent to a local Ollama; remote hosts are refused unless `OLLAMA_ALLOW_REMOTE=true`.
+
+Settings → Matching shows whether both are available. Without them, matching uses the rule-based analysis only.
 
 ### Everything in Docker
 
@@ -102,6 +128,13 @@ npm --prefix frontend run build
 | `CORS_ORIGINS` | no | empty | Only needed if the UI is served from another origin |
 | `HTTP_TIMEOUT_SECONDS` / `HTTP_MAX_RETRIES` | no | `20` / `3` | Collector HTTP behaviour |
 | `SCHEDULER_TICK_SECONDS` | no | `30` | How often the worker checks for queued/due runs |
+| `DATA_DIR` | no | `<repo>/data` | Uploaded CVs (`uploads/cv/`, random file names) |
+| `CV_MAX_BYTES` | no | `10485760` | Maximum CV upload size |
+| `EMBEDDINGS_ENABLED` / `EMBEDDING_MODEL` | no | `true` / `sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2` | Semantic similarity |
+| `OLLAMA_URL` / `OLLAMA_MODEL` | no | `http://localhost:11434` / `qwen3:4b` | Local LLM |
+| `OLLAMA_TIMEOUT_SECONDS` | no | `180` | Per LLM request |
+| `OLLAMA_ALLOW_REMOTE` | no | `false` | Allow a non-local Ollama host (sends profile data there) |
+| `MATCHING_BATCH_SIZE` | no | `100` | Jobs scored per worker tick |
 
 ## Backup and restore
 

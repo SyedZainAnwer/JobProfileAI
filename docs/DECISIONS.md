@@ -55,3 +55,31 @@ They get `duplicate_of_id` and are hidden by default, so wrong matches are rever
 Installed latest majors: React 19.3, Vite 8, TypeScript 7, Tailwind 4, Zod 4, Vitest 5, TanStack Router 1 (code-based
 routes, no code generation). UI primitives are hand-written in shadcn style (no Radix yet); add Radix when dialogs
 and menus are needed.
+
+### D11 – Personal profile data stays out of git (2026-12-12)
+The repository has a GitHub remote. The profile seed built from the CV lives in `data/profile_seed.json`
+(git-ignored) and is loaded with `flask profile import`. Only a synthetic example is committed
+(`docs/profile_seed.example.json`, also the test fixture). Facts come from the CV only; unknown values (e.g.
+employment type of each role, skill levels, salary expectation) are left empty for the user to fill in.
+
+### D12 – Matching: deterministic scores, unknown is not negative (2026-12-12)
+Scores are computed in Python from components with explicit statuses. Missing information is excluded and
+reported (`coverage`), but low coverage pulls the score halfway towards 50 and blocks "strong", so postings that
+say nothing do not outrank well-described matches. Hard caps make must-have gaps visible (59), language below B1
+on a posting in that language (74), and exclusions (39). Calibration constants (semantic 0.25→0, 0.65→1) are
+first guesses; tune after a live run.
+
+### D13 – Embeddings optional and worker-only (2026-12-12)
+`sentence-transformers` pulls in PyTorch, so it is in `requirements-ml.txt`; only the scheduler image installs it
+(CPU wheels). The web process never loads the model. Job texts are chunked (the model reads ~128 tokens).
+Default model unchanged from D9 (multilingual, ~470 MB download on first use).
+
+### D14 – LLM on demand, grounded (2026-12-12)
+Ollama is called per job from the UI/CLI, not in batch, because a 4B model on CPU takes 10–60 s per call. Output
+must match a JSON schema, and each value must be supported by the job text; otherwise the rule-based value stays.
+Only local Ollama hosts are allowed by default because prompts include profile facts. `think: false` and
+`temperature: 0` for reproducibility. The API's gunicorn timeout was raised to 200 s for these requests.
+
+### D15 – CV storage (2026-12-12)
+PDF only, verified by magic bytes, 10 MB / 15 pages, random file names under `DATA_DIR`, mode 600, download as
+attachment with `no-store`. The 1 MB request limit stays for JSON; only the upload endpoint gets a higher limit.
