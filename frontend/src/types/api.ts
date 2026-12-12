@@ -576,3 +576,71 @@ export interface ReminderSettings {
   hour_of_day: number;
   timezone: string;
 }
+
+export type DashboardRange = "30d" | "90d" | "365d" | "all";
+
+export interface JobStats {
+  active: number;
+  new_this_week: number;
+  scored: number;
+  good_matches: number;
+  strong_matches: number;
+  saved: number;
+  awaiting_review: number;
+  graduate_friendly: number;
+}
+
+export interface ApplicationStats {
+  total: number;
+  submitted: number;
+  responses: number;
+  interviews: number;
+  offers: number;
+  rejections: number;
+  active: number;
+  response_rate: number | null;
+  interview_rate: number | null;
+  offer_rate: number | null;
+}
+
+export interface CategoryRow {
+  category: string;
+  label: string;
+  total: number;
+  submitted: number;
+  responses: number;
+  interviews: number;
+}
+
+export type SkillCoverage = "have" | "related" | "missing";
+
+export interface Observation {
+  id: string;
+  text: string;
+  basis: string;
+  action: { label: string; to: string; search?: Record<string, string> } | null;
+}
+
+export interface DashboardStats {
+  range: DashboardRange;
+  since: string | null;
+  generated_at: string;
+  jobs: JobStats;
+  applications: ApplicationStats;
+  charts: {
+    applications_over_time: { interval: "week" | "month"; points: { period: string; submitted: number }[] };
+    status_distribution: { status: ApplicationStatus; count: number }[];
+    funnel: { stage: "submitted" | "response" | "interview" | "offer"; count: number }[];
+    applications_by_category: CategoryRow[];
+    jobs_by_location: { label: string; count: number }[];
+    top_technologies: { skill: string; jobs: number; required_jobs: number; status: SkillCoverage }[];
+  };
+  observations: Observation[];
+}
+
+export interface AiSummary {
+  summary: string;
+  removed: string[];
+  model: string;
+  generated_at: string;
+}

@@ -10,7 +10,10 @@ import type {
   Reminder,
   ReminderSettings,
   ReminderWithApplication,
+  AiSummary,
   CollectionRun,
+  DashboardRange,
+  DashboardStats,
   CollectionSettings,
   CvDocument,
   CvTemplate,
@@ -159,4 +162,11 @@ export const remindersApi = {
   getSettings: () => apiRequest<ReminderSettings>("/settings/reminders").then((r) => r.data),
   putSettings: (body: ReminderSettings) =>
     apiRequest<ReminderSettings>("/settings/reminders", { method: "PUT", body }).then((r) => r.data),
+};
+
+export const dashboardApi = {
+  stats: (range: DashboardRange, signal?: AbortSignal) =>
+    apiRequest<DashboardStats>("/dashboard/stats", { query: { range }, signal }).then((r) => r.data),
+  aiSummary: (range: DashboardRange) =>
+    apiRequest<AiSummary>("/dashboard/insights/ai", { method: "POST", body: { range } }).then((r) => r.data),
 };
