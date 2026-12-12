@@ -164,3 +164,14 @@ def test_progress_is_saved_while_a_source_is_running(seeded, http_factory, monke
     assert snapshots[0][2] == 2  # jobs stored so far are committed with the progress
     assert run.source_results[0].fetched == 5
     assert run.source_results[0].status == RunStatus.SUCCESS
+
+
+def test_next_scheduled_sync_at(seeded):
+    settings = settings_service.get_collection_settings()
+    started = utcnow() - timedelta(hours=2)
+    db.session.add(CollectionRun(trigger=RunTrigger.SCHEDULED, status=RunStatus.SUCCESS, started_at=started))
+    db.session.commit()
+    assert sync_service.next_scheduled_sync_at(settings) == started + timedelta(hours=24)
+
+    settings.auto_sync_enabled = False
+    assert sync_service.next_scheduled_sync_at(settings) is None

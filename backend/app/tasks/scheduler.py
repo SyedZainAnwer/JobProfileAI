@@ -5,7 +5,8 @@ twice because of multiple web workers. One APScheduler job ("tick") runs every N
 
 1. write a heartbeat (the UI shows whether the worker is online),
 2. execute the oldest queued run (e.g. from "Sync jobs now"),
-3. otherwise start a scheduled run when one is due.
+3. otherwise start a scheduled run when one is due,
+4. otherwise log an "idle" status line (at most every IDLE_LOG_INTERVAL).
 
 Overlap is impossible: the tick has max_instances=1 and runs take the database sync lock.
 """
@@ -13,6 +14,8 @@ Overlap is impossible: the tick has max_instances=1 and runs take the database s
 from __future__ import annotations
 
 import logging
+import time
+from datetime import datetime, timedelta
 
 from apscheduler.schedulers.blocking import BlockingScheduler
 from flask import Flask
@@ -20,8 +23,47 @@ from flask import Flask
 from app.extensions import db
 from app.models import RunTrigger
 from app.services import seed_service, settings_service, sync_service
+from app.utils.time import utcnow
 
 logger = logging.getLogger(__name__)
+
+IDLE_LOG_INTERVAL_SECONDS = 600
+
+
+class IdleLogger:
+    """Logs the idle status on the first idle tick and then at most every `interval` seconds."""
+
+    def __init__(self, interval: float = IDLE_LOG_INTERVAL_SECONDS, clock=time.monotonic) -> None:
+        self.interval = interval
+        self.clock = clock
+        self._last: float | None = None
+
+    def reset(self) -> None:
+        """Call after doing work, so the next idle tick is reported immediately."""
+        self._last = None
+
+    def maybe_log(self, next_at: datetime | None) -> bool:
+        now = self.clock()
+        if self._last is not None and now - self._last < self.interval:
+            return False
+        self._last = now
+        logger.info("Idle: %s", describe_next_sync(next_at))
+        return True
+
+
+def describe_next_sync(next_at: datetime | None, now: datetime | None = None) -> str:
+    if next_at is None:
+        return "automatic sync is disabled (Settings → Job collection)"
+    remaining = next_at - (now or utcnow())
+    if remaining <= timedelta(0):
+        return "next scheduled sync is due now"
+    minutes = int(remaining.total_seconds() // 60)
+    hours, minutes = divmod(minutes, 60)
+    text = f"{hours}h {minutes:02d}m" if hours else f"{minutes}m"
+    return f"next scheduled sync in {text} (at {next_at:%Y-%m-%d %H:%M} UTC)"
+
+
+idle_logger = IdleLogger()
 
 
 def tick(app: Flask) -> None:
@@ -30,11 +72,17 @@ def tick(app: Flask) -> None:
             settings_service.record_heartbeat()
             queued = sync_service.next_queued_run()
             if queued is not None:
+                logger.info("Picked up queued collection run %s (%s)", queued.id, queued.trigger)
                 sync_service.execute_run(queued.id)
+                idle_logger.reset()
                 return
             settings = settings_service.get_collection_settings()
             if sync_service.is_scheduled_sync_due(settings):
+                logger.info("Starting scheduled collection run")
                 sync_service.run_sync_now(RunTrigger.SCHEDULED)
+                idle_logger.reset()
+                return
+            idle_logger.maybe_log(sync_service.next_scheduled_sync_at(settings))
         except sync_service.SyncInProgressError:
             logger.info("Skipped tick: another collection run is in progress")
         except Exception:

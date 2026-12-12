@@ -249,6 +249,20 @@ def _collect_source(
     result.error_message = error[:500] if error else None
     result.finished_at = utcnow()
     db.session.commit()
+    logger.info(
+        "Source %s finished: %s (fetched=%d created=%d updated=%d unchanged=%d duplicates=%d filtered=%d "
+        "invalid=%d failed_requests=%d)",
+        source.key,
+        status,
+        counters.fetched,
+        counters.created,
+        counters.updated,
+        counters.unchanged,
+        counters.duplicates,
+        counters.filtered_out,
+        counters.invalid,
+        counters.failed_requests,
+    )
     return result
 
 
@@ -342,9 +356,10 @@ def list_runs(limit: int = 20) -> list[CollectionRun]:
     return list(db.session.execute(db.select(CollectionRun).order_by(CollectionRun.id.desc()).limit(limit)).scalars())
 
 
-def is_scheduled_sync_due(settings: CollectionSettings) -> bool:
+def next_scheduled_sync_at(settings: CollectionSettings) -> datetime | None:
+    """When the next automatic run is due (may be in the past = due now). None if auto-sync is off."""
     if not settings.auto_sync_enabled:
-        return False
+        return None
     latest = (
         db.session.execute(
             db.select(CollectionRun)
@@ -355,8 +370,13 @@ def is_scheduled_sync_due(settings: CollectionSettings) -> bool:
         .first()
     )
     if latest is None:
-        return True
+        return utcnow()
     interval = timedelta(hours=settings.interval_hours)
     if latest.status == RunStatus.FAILED:
         interval = min(interval, timedelta(hours=1))  # retry failed runs sooner
-    return utcnow() - latest.started_at >= interval
+    return latest.started_at + interval
+
+
+def is_scheduled_sync_due(settings: CollectionSettings) -> bool:
+    next_at = next_scheduled_sync_at(settings)
+    return next_at is not None and utcnow() >= next_at
