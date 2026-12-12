@@ -1,0 +1,5 @@
+# Optional: local sentence embeddings for semantic matching (pulls in PyTorch, ~1-2 GB installed).
+# Without it, matching works but skips the semantic-similarity component.
+# The model (~470 MB) is downloaded from Hugging Face on first use and cached in HF_HOME.
+-r requirements.txt
+sentence-transformers>=5,<6

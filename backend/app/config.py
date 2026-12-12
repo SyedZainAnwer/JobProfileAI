@@ -38,6 +38,22 @@ class Settings(BaseSettings):
     scheduler_tick_seconds: int = Field(default=30, alias="SCHEDULER_TICK_SECONDS")
     scheduler_heartbeat_stale_seconds: int = Field(default=120, alias="SCHEDULER_HEARTBEAT_STALE_SECONDS")
 
+    # Local files (uploaded CVs). Never inside the source tree's tracked folders.
+    data_dir: Path = Field(default=REPO_ROOT / "data", alias="DATA_DIR")
+    cv_max_bytes: int = Field(default=10 * 1024 * 1024, alias="CV_MAX_BYTES")
+
+    # Matching / AI. Everything runs locally; both providers are optional.
+    embeddings_enabled: bool = Field(default=True, alias="EMBEDDINGS_ENABLED")
+    embedding_model: str = Field(
+        default="sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2", alias="EMBEDDING_MODEL"
+    )
+    ollama_url: str = Field(default="http://localhost:11434", alias="OLLAMA_URL")
+    ollama_model: str = Field(default="qwen3:4b", alias="OLLAMA_MODEL")
+    ollama_timeout_seconds: float = Field(default=180.0, alias="OLLAMA_TIMEOUT_SECONDS")
+    # Profile data is sent to Ollama. Only local hosts are allowed unless this is set explicitly.
+    ollama_allow_remote: bool = Field(default=False, alias="OLLAMA_ALLOW_REMOTE")
+    matching_batch_size: int = Field(default=100, alias="MATCHING_BATCH_SIZE")
+
     @field_validator("cors_origins", mode="before")
     @classmethod
     def _split_origins(cls, value: object) -> object:
