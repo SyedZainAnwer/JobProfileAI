@@ -39,3 +39,71 @@ class RunTrigger(StrEnum):
     MANUAL = "manual"
     SCHEDULED = "scheduled"
     CLI = "cli"
+
+
+class SkillLevel(StrEnum):
+    BEGINNER = "beginner"
+    INTERMEDIATE = "intermediate"
+    ADVANCED = "advanced"
+    EXPERT = "expert"
+
+
+class LanguageLevel(StrEnum):
+    """CEFR levels plus 'fluent' (treated like C1) and 'native'."""
+
+    A1 = "a1"
+    A2 = "a2"
+    B1 = "b1"
+    B2 = "b2"
+    C1 = "c1"
+    FLUENT = "fluent"
+    C2 = "c2"
+    NATIVE = "native"
+
+
+LANGUAGE_RANK: dict[LanguageLevel, int] = {
+    LanguageLevel.A1: 1,
+    LanguageLevel.A2: 2,
+    LanguageLevel.B1: 3,
+    LanguageLevel.B2: 4,
+    LanguageLevel.C1: 5,
+    LanguageLevel.FLUENT: 5,
+    LanguageLevel.C2: 6,
+    LanguageLevel.NATIVE: 7,
+}
+
+
+class DegreeLevel(StrEnum):
+    VOCATIONAL = "vocational"
+    BACHELOR = "bachelor"
+    MASTER = "master"
+    PHD = "phd"
+    OTHER = "other"
+
+
+DEGREE_RANK: dict[DegreeLevel, int] = {
+    DegreeLevel.OTHER: 0,
+    DegreeLevel.VOCATIONAL: 1,
+    DegreeLevel.BACHELOR: 2,
+    DegreeLevel.MASTER: 3,
+    DegreeLevel.PHD: 4,
+}
+
+
+class EducationStatus(StrEnum):
+    IN_PROGRESS = "in_progress"
+    COMPLETED = "completed"
+    DISCONTINUED = "discontinued"
+    UNKNOWN = "unknown"
+
+
+class Recommendation(StrEnum):
+    STRONG = "strong"
+    GOOD = "good"
+    POSSIBLE = "possible"
+    LOW = "low"
+
+
+class AnalysisMethod(StrEnum):
+    RULES = "rules"
+    LLM = "llm"
