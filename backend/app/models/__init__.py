@@ -1,11 +1,14 @@
 """Import every model here so Alembic autogenerate sees the full metadata."""
 
 from app.models.collection_run import COUNTER_FIELDS, CollectionRun, CollectionRunSource
+from app.models.document import ApplicationDocument
 from app.models.enums import (
     DEGREE_RANK,
     LANGUAGE_RANK,
     AnalysisMethod,
     DegreeLevel,
+    DocumentSource,
+    DocumentType,
     EducationStatus,
     EmploymentType,
     LanguageLevel,
@@ -37,11 +40,14 @@ __all__ = [
     "LANGUAGE_RANK",
     "AnalysisMethod",
     "AppSetting",
+    "ApplicationDocument",
     "CandidateProfile",
     "CollectionRun",
     "CollectionRunSource",
     "CvDocument",
     "DegreeLevel",
+    "DocumentSource",
+    "DocumentType",
     "EducationStatus",
     "EmploymentType",
     "Job",

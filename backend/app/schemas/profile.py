@@ -94,6 +94,11 @@ class ProfileIn(BaseModel):
     headline: str | None = Field(default=None, max_length=200)
     summary: str | None = Field(default=None, max_length=3000)
     location: str | None = Field(default=None, max_length=200)
+    email: str | None = Field(default=None, max_length=254, pattern=r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+    phone: str | None = Field(default=None, max_length=50, pattern=r"^[0-9+()./ -]{5,50}$")
+    links: list[Annotated[str, StringConstraints(strip_whitespace=True, max_length=300, pattern=r"^https?://\S+$")]] = (
+        Field(default_factory=list, max_length=8)
+    )
 
     target_titles: list[Tag] = Field(default_factory=list, max_length=30)
     preferred_locations: list[Tag] = Field(default_factory=list, max_length=30)
@@ -167,7 +172,7 @@ class CvDocumentOut(BaseModel):
     original_filename: str
     content_type: str
     size_bytes: int
-    page_count: int
+    page_count: int | None
     is_master: bool
     uploaded_at: datetime
 

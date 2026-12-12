@@ -107,3 +107,14 @@ class Recommendation(StrEnum):
 class AnalysisMethod(StrEnum):
     RULES = "rules"
     LLM = "llm"
+
+
+class DocumentType(StrEnum):
+    CV = "cv"
+    COVER_LETTER = "cover_letter"
+    ANSWERS = "answers"
+
+
+class DocumentSource(StrEnum):
+    GENERATED = "generated"  # by the rules (optionally refined by the local LLM)
+    EDITED = "edited"  # saved by the user as a new version

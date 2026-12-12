@@ -26,6 +26,7 @@ from app.schemas.profile import ProfileIn, ProfileOut
 
 PART_TIME_TYPES = {EmploymentType.WORKING_STUDENT, EmploymentType.PART_TIME, EmploymentType.INTERNSHIP}
 PART_TIME_WEIGHT = 0.5
+CONTACT_FIELDS = {"email", "phone", "links"}  # not used by matching: changing them does not rescore jobs
 
 
 class NoUserError(Exception):
@@ -87,7 +88,7 @@ def export_json(profile: CandidateProfile) -> str:
 
 def signature(profile: CandidateProfile) -> str:
     """Stable hash of everything in the profile that matching uses."""
-    return sha256_hex(to_schema(profile).model_dump_json(exclude={"updated_at"}))
+    return sha256_hex(to_schema(profile).model_dump_json(exclude=CONTACT_FIELDS | {"updated_at"}))
 
 
 def _months(start: date, end: date) -> list[tuple[int, int]]:

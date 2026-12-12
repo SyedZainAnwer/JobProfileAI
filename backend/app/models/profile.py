@@ -26,6 +26,10 @@ class CandidateProfile(TimestampMixin, db.Model):
     headline: Mapped[str | None] = mapped_column(String(200))
     summary: Mapped[str | None] = mapped_column(Text)
     location: Mapped[str | None] = mapped_column(String(200))
+    # Contact details, only used in generated documents (never sent anywhere, never logged).
+    email: Mapped[str | None] = mapped_column(String(254))
+    phone: Mapped[str | None] = mapped_column(String(50))
+    links: Mapped[list[str]] = mapped_column(JSONType, nullable=False, default=list)
 
     # Preferences used by matching.
     target_titles: Mapped[list[str]] = mapped_column(JSONType, nullable=False, default=list)
@@ -156,7 +160,7 @@ class CvDocument(db.Model):
     content_type: Mapped[str] = mapped_column(String(100), nullable=False)
     size_bytes: Mapped[int] = mapped_column(Integer, nullable=False)
     sha256: Mapped[str] = mapped_column(String(64), nullable=False)
-    page_count: Mapped[int] = mapped_column(Integer, nullable=False)
+    page_count: Mapped[int | None] = mapped_column(Integer)  # NULL for DOCX (no fixed pages)
     extracted_text: Mapped[str] = mapped_column(Text, nullable=False)
     is_master: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     uploaded_at: Mapped[datetime] = mapped_column(UTCDateTime(), nullable=False)
