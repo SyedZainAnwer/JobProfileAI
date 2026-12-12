@@ -6,7 +6,7 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from app.models.enums import EmploymentType, Seniority, WorkMode
+from app.models.enums import EmploymentType, Recommendation, Seniority, WorkMode
 
 
 class JobListQuery(BaseModel):
@@ -18,9 +18,14 @@ class JobListQuery(BaseModel):
     employment_type: EmploymentType | None = None
     seniority: Seniority | None = None
     language: Literal["en", "de"] | None = None
+    skill: str | None = Field(default=None, max_length=100)
+    min_score: int | None = Field(default=None, ge=0, le=100)
+    recommendation: Recommendation | None = None
+    graduate_friendly: bool | None = None
+    saved: bool | None = None
     include_inactive: bool = False
     include_duplicates: bool = False
-    sort: Literal["published_at", "first_seen_at", "title", "company"] = "published_at"
+    sort: Literal["score", "published_at", "first_seen_at", "salary", "title", "company"] = "published_at"
     order: Literal["asc", "desc"] = "desc"
     page: int = Field(default=1, ge=1, le=10_000)
     page_size: int = Field(default=20, ge=1, le=100)
@@ -34,6 +39,15 @@ class SourceRef(BaseModel):
     model_config = ConfigDict(from_attributes=True)
     key: str
     name: str
+
+
+class MatchSummaryOut(BaseModel):
+    score: int
+    recommendation: Recommendation
+    effective_recommendation: Recommendation
+    overridden: bool
+    coverage: float
+    up_to_date: bool
 
 
 class SalaryOut(BaseModel):
@@ -63,10 +77,15 @@ class JobSummaryOut(BaseModel):
     duplicate_of_id: int | None
     application_url: str | None
     source: SourceRef
+    match: MatchSummaryOut | None = None
+    saved: bool = False
+    skills: list[str] = Field(default_factory=list)
 
     @classmethod
-    def from_job(cls, job) -> JobSummaryOut:
-        return cls.model_validate({**_common(job)})
+    def from_job(cls, job, *, match=None, saved: bool = False, skills: list[str] | None = None) -> JobSummaryOut:
+        return cls.model_validate(
+            {**_common(job), "match": match_summary(match), "saved": saved, "skills": skills or []}
+        )
 
 
 class JobDetailOut(JobSummaryOut):
@@ -79,10 +98,13 @@ class JobDetailOut(JobSummaryOut):
     external_id: str
 
     @classmethod
-    def from_job(cls, job) -> JobDetailOut:
+    def from_job(cls, job, *, match=None, saved: bool = False, skills: list[str] | None = None) -> JobDetailOut:
         return cls.model_validate(
             {
                 **_common(job),
+                "match": match_summary(match),
+                "saved": saved,
+                "skills": skills or [],
                 "region": job.region,
                 "company_website": job.company_website,
                 "description_text": job.description_text,
@@ -119,3 +141,40 @@ def _common(job) -> dict:
         "application_url": job.application_url,
         "source": SourceRef.model_validate(job.source),
     }
+
+
+def match_summary(match) -> dict | None:
+    if match is None:
+        return None
+    return {
+        "score": match.overall_score,
+        "recommendation": match.recommendation,
+        "effective_recommendation": match.effective_recommendation,
+        "overridden": match.recommendation_override is not None,
+        "coverage": match.coverage,
+        "up_to_date": match.job_content_hash == match.job.content_hash and match.profile_signature != "pending",
+    }
+
+
+class SavePath(BaseModel):
+    job_id: int = Field(ge=1)
+
+
+class SaveBody(BaseModel):
+    note: str | None = Field(default=None, max_length=1000)
+
+
+class SavedJobOut(BaseModel):
+    job_id: int
+    note: str | None
+    saved_at: datetime
+
+
+class OverrideBody(BaseModel):
+    recommendation: Recommendation | None = None
+    note: str | None = Field(default=None, max_length=1000)
+
+
+class AnalyzeBody(BaseModel):
+    requirements: bool = True
+    explanation: bool = True

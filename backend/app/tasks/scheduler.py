@@ -6,7 +6,8 @@ twice because of multiple web workers. One APScheduler job ("tick") runs every N
 1. write a heartbeat (the UI shows whether the worker is online),
 2. execute the oldest queued run (e.g. from "Sync jobs now"),
 3. otherwise start a scheduled run when one is due,
-4. otherwise log an "idle" status line (at most every IDLE_LOG_INTERVAL).
+4. otherwise score jobs whose match is missing or outdated (a batch per tick),
+5. otherwise log an "idle" status line (at most every IDLE_LOG_INTERVAL).
 
 Overlap is impossible: the tick has max_instances=1 and runs take the database sync lock.
 """
@@ -22,7 +23,7 @@ from flask import Flask
 
 from app.extensions import db
 from app.models import RunTrigger
-from app.services import seed_service, settings_service, sync_service
+from app.services import matching_service, seed_service, settings_service, sync_service
 from app.utils.time import utcnow
 
 logger = logging.getLogger(__name__)
@@ -80,6 +81,11 @@ def tick(app: Flask) -> None:
             if sync_service.is_scheduled_sync_due(settings):
                 logger.info("Starting scheduled collection run")
                 sync_service.run_sync_now(RunTrigger.SCHEDULED)
+                idle_logger.reset()
+                return
+            scored = matching_service.refresh_stale()
+            if scored:
+                logger.info("Scored %d job(s) against your profile", scored)
                 idle_logger.reset()
                 return
             idle_logger.maybe_log(sync_service.next_scheduled_sync_at(settings))

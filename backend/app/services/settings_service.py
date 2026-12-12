@@ -5,13 +5,14 @@ from __future__ import annotations
 from datetime import datetime
 from typing import Any
 
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, Field, field_validator, model_validator
 
 from app.extensions import db
 from app.models import AppSetting
 from app.utils.time import ensure_utc, utcnow
 
 COLLECTION_KEY = "collection"
+MATCHING_KEY = "matching"
 HEARTBEAT_KEY = "scheduler_heartbeat"
 
 DEFAULT_TARGET_KEYWORDS = [
@@ -83,6 +84,24 @@ class CollectionSettings(BaseModel):
         return codes
 
 
+class MatchingWeights(BaseModel):
+    technical: int = Field(default=35, ge=0, le=100)
+    experience: int = Field(default=25, ge=0, le=100)
+    education: int = Field(default=15, ge=0, le=100)
+    location_language: int = Field(default=15, ge=0, le=100)
+    salary_employment: int = Field(default=10, ge=0, le=100)
+
+    @model_validator(mode="after")
+    def _sum(self) -> MatchingWeights:
+        if sum(self.model_dump().values()) != 100:
+            raise ValueError("weights must add up to 100")
+        return self
+
+
+class MatchingSettings(BaseModel):
+    weights: MatchingWeights = Field(default_factory=MatchingWeights)
+
+
 def _get_row(key: str) -> AppSetting | None:
     return db.session.execute(db.select(AppSetting).filter_by(key=key)).scalar_one_or_none()
 
@@ -102,6 +121,17 @@ def get_collection_settings() -> CollectionSettings:
 
 def save_collection_settings(settings: CollectionSettings) -> CollectionSettings:
     _put(COLLECTION_KEY, settings.model_dump(mode="json"))
+    db.session.commit()
+    return settings
+
+
+def get_matching_settings() -> MatchingSettings:
+    row = _get_row(MATCHING_KEY)
+    return MatchingSettings.model_validate(row.value if row else {})
+
+
+def save_matching_settings(settings: MatchingSettings) -> MatchingSettings:
+    _put(MATCHING_KEY, settings.model_dump(mode="json"))
     db.session.commit()
     return settings
 
