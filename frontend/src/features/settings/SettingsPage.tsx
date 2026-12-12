@@ -16,6 +16,7 @@ import { useThemeStore, type Theme } from "@/stores/themeStore";
 import type { CollectionSettings, JobSource } from "@/types/api";
 
 import { MatchingSettingsCard } from "./MatchingSettingsCard";
+import { ReminderSettingsCard } from "./ReminderSettingsCard";
 import {
   BOARD_TOKEN_PATTERN,
   collectionFormSchema,
@@ -187,6 +188,8 @@ export function SettingsPage() {
         </Card>
 
         <MatchingSettingsCard />
+
+        <ReminderSettingsCard />
 
         <Card>
           <CardHeader title="Job sources" description="Only official APIs and public job boards are used." />

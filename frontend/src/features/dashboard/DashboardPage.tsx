@@ -6,6 +6,7 @@ import { Card, CardHeader } from "@/components/ui/Card";
 import { EmptyState, Skeleton } from "@/components/ui/States";
 import { formatLocation, formatRelative } from "@/lib/format";
 
+import { RemindersCard } from "../applications/components/RemindersCard";
 import { MatchBadge } from "../jobs/components/MatchBadge";
 import { MatchingStatusBanner } from "../jobs/components/MatchingStatusBanner";
 import { SyncPanel } from "../jobs/components/SyncPanel";
@@ -39,6 +40,7 @@ export function DashboardPage() {
           <Stat label="Strong matches" value={strong.data?.meta.total} />
           <Stat label="Graduate-friendly roles" value={junior.data?.meta.total} />
         </div>
+        <RemindersCard />
         <SyncPanel />
         <MatchingStatusBanner />
         {best.data && best.data.items.some((job) => job.match) && (

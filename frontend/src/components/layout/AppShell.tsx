@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 
+import { useReminders } from "@/features/applications/queries";
 import { useLogout, useSession } from "@/features/auth/useSession";
 import { cn } from "@/lib/cn";
 import { useThemeStore, type Theme } from "@/stores/themeStore";
@@ -47,6 +48,8 @@ function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
   const logout = useLogout();
   const { theme, setTheme } = useThemeStore();
   const ThemeIcon = THEME_ICONS[theme];
+  const reminders = useReminders("open");
+  const due = reminders.data?.overdue ?? 0;
 
   return (
     <div className="flex h-full flex-col">
@@ -67,6 +70,15 @@ function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
           >
             <Icon aria-hidden className="size-4" />
             {label}
+            {to === "/applications" && due > 0 && (
+              <span
+                className="ml-auto rounded-full bg-warning-soft px-2 text-xs font-medium text-warning"
+                title={`${due} reminder(s) due`}
+              >
+                {due}
+                <span className="sr-only"> reminders due</span>
+              </span>
+            )}
           </Link>
         ))}
       </nav>
