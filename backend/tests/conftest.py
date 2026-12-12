@@ -1,12 +1,15 @@
 from __future__ import annotations
 
 import json
+import sqlite3
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
 import httpx
 import pytest
+from sqlalchemy import event
+from sqlalchemy.engine import Engine
 
 from app import create_app
 from app.collectors.http import HttpClient
@@ -15,6 +18,17 @@ from app.extensions import db
 from app.services import auth_service, seed_service
 
 FIXTURES = Path(__file__).parent / "fixtures"
+
+
+@event.listens_for(Engine, "connect")
+def _sqlite_foreign_keys(dbapi_connection, _record) -> None:
+    """Enforce ON DELETE rules in SQLite like PostgreSQL does (tests only; migrations are not affected)."""
+    if isinstance(dbapi_connection, sqlite3.Connection):
+        cursor = dbapi_connection.cursor()
+        cursor.execute("PRAGMA foreign_keys=ON")
+        cursor.close()
+
+
 TEST_PASSWORD = "correct-horse-battery"
 
 
