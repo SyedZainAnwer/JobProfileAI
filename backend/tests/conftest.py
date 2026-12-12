@@ -155,3 +155,39 @@ def greenhouse_routes(boards: dict[str, Any]) -> dict[str, Handler]:
         else:
             routes[f"/v1/boards/{token}/jobs"] = lambda _req, body=payload: httpx.Response(200, json=body)
     return routes
+
+
+def make_job(**overrides: Any):
+    """A synthetic job row (no collector involved)."""
+    from app.extensions import db
+    from app.models import Job, JobSource
+    from app.normalization.text import sha256_hex
+    from app.utils.time import utcnow
+
+    source = db.session.execute(db.select(JobSource).order_by(JobSource.id).limit(1)).scalar_one()
+    now = utcnow()
+    fields: dict[str, Any] = {
+        "source_id": source.id,
+        "external_id": overrides.pop("external_id", "job-1"),
+        "title": "Frontend Developer (React)",
+        "company_name": "Acme Example GmbH",
+        "city": "München",
+        "country": "DE",
+        "description_text": (
+            "Your profile:\n- Strong experience with React and TypeScript\n- Kotlin knowledge\n"
+            "Nice to have:\n- Next.js, Docker\nYour tasks:\n- Build user interfaces for our booking product"
+        ),
+        "description_language": "en",
+        "first_seen_at": now,
+        "last_seen_at": now,
+        "raw_payload": {},
+    }
+    fields.update(overrides)
+    fields.setdefault("title_normalized", fields["title"].lower())
+    fields.setdefault("company_normalized", fields["company_name"].lower())
+    fields.setdefault("fingerprint", sha256_hex(fields["title"], fields["company_name"], fields["external_id"]))
+    fields.setdefault("content_hash", sha256_hex(fields["description_text"] or ""))
+    job = Job(**fields)
+    db.session.add(job)
+    db.session.commit()
+    return job
