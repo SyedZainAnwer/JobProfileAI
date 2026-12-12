@@ -220,6 +220,9 @@ export interface Profile {
   headline: string | null;
   summary: string | null;
   location: string | null;
+  email: string | null;
+  phone: string | null;
+  links: string[];
   target_titles: string[];
   preferred_locations: string[];
   preferred_countries: string[];
@@ -247,7 +250,7 @@ export interface CvDocument {
   original_filename: string;
   content_type: string;
   size_bytes: number;
-  page_count: number;
+  page_count: number | null;
   is_master: boolean;
   uploaded_at: string;
 }
@@ -348,4 +351,93 @@ export interface CollectionSettings {
 export interface SessionInfo {
   user: { id: number; email: string };
   csrf_token: string;
+}
+
+// --- Application Studio ---------------------------------------------------------------------------------------
+
+export type DocumentType = "cv" | "cover_letter" | "answers";
+export type DocumentLanguage = "en" | "de";
+
+export interface SkillGroup {
+  label: string;
+  items: string[];
+}
+
+export interface CvEntry {
+  title: string;
+  subtitle: string | null;
+  meta: string | null;
+  bullets: string[];
+  tags: string[];
+}
+
+export interface CvSection {
+  kind: "summary" | "skills" | "experience" | "projects" | "education" | "languages" | "custom";
+  heading: string;
+  text: string | null;
+  groups: SkillGroup[];
+  entries: CvEntry[];
+}
+
+export interface CvContent {
+  kind: "cv";
+  header: { name: string; headline: string | null; contact: string[] };
+  sections: CvSection[];
+}
+
+export interface LetterContent {
+  kind: "cover_letter";
+  sender: string[];
+  recipient: string[];
+  date: string | null;
+  subject: string;
+  salutation: string;
+  paragraphs: string[];
+  closing: string;
+  signature: string;
+}
+
+export interface AnswersContent {
+  kind: "answers";
+  answers: { key: string; question: string; answer: string }[];
+}
+
+export type DocumentContent = CvContent | LetterContent | AnswersContent;
+
+export interface DocumentSummary {
+  id: number;
+  job_id: number;
+  doc_type: DocumentType;
+  version: number;
+  language: DocumentLanguage;
+  template: string | null;
+  source: "generated" | "edited";
+  method: "rules" | "llm";
+  model: string | null;
+  parent_id: number | null;
+  created_at: string;
+  approved_at: string | null;
+  job: { id: number; title: string; company_name: string };
+}
+
+export interface DocumentDetail extends DocumentSummary {
+  content: DocumentContent;
+  warnings: string[];
+  placeholders: string[];
+  exported: string[];
+  profile_changed: boolean;
+}
+
+export interface CvTemplate {
+  key: string;
+  label: string;
+  description: string;
+}
+
+export interface GenerateRequest {
+  job_id: number;
+  type: DocumentType;
+  language: DocumentLanguage;
+  template?: string | null;
+  use_ai: boolean;
 }

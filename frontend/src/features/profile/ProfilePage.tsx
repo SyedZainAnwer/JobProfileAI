@@ -131,6 +131,16 @@ function BasicsSection({ form }: { form: Form }) {
         <TextField form={form} name="headline" label="Headline" placeholder="e.g. Full Stack Software Engineer" />
         <TextField form={form} name="location" label="Where you live" placeholder="City, country" />
         <TextField form={form} name="available_from" label="Available from" type="date" />
+        <TextField form={form} name="email" label="E-mail" type="email" autoComplete="email" hint="Shown on generated CVs and letters." />
+        <TextField form={form} name="phone" label="Phone" type="tel" autoComplete="tel" hint="Optional." />
+        <AreaField
+          form={form}
+          name="links"
+          label="Links"
+          rows={2}
+          className="md:col-span-2"
+          hint="One per line, e.g. portfolio, GitHub, LinkedIn. Shown in the CV header."
+        />
         <AreaField
           form={form}
           name="summary"

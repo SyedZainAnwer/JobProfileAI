@@ -82,6 +82,12 @@ export const profileFormSchema = z
     full_name: text(200),
     headline: text(200),
     location: text(200),
+    email: z.string().trim().regex(/^([^@\s]+@[^@\s]+\.[^@\s]+)?$/, "Enter a valid e-mail address"),
+    phone: z.string().trim().regex(/^([0-9+()./ -]{5,50})?$/, "Digits, spaces and + ( ) / . - only"),
+    links: z
+      .string()
+      .refine((v) => splitLines(v).every((l) => /^https?:\/\/\S+$/.test(l)), "One URL per line, starting with https://")
+      .refine((v) => splitLines(v).length <= 8, "At most 8 links"),
     summary: text(3000),
     target_titles: text(3000),
     preferred_locations: text(3000),
@@ -166,6 +172,9 @@ export function toFormValues(profile: Profile | null): ProfileFormValues {
     full_name: p?.full_name ?? "",
     headline: p?.headline ?? "",
     location: p?.location ?? "",
+    email: p?.email ?? "",
+    phone: p?.phone ?? "",
+    links: lines(p?.links),
     summary: p?.summary ?? "",
     target_titles: join(p?.target_titles),
     preferred_locations: join(p?.preferred_locations),
@@ -222,6 +231,9 @@ export function fromFormValues(values: ProfileFormValues): Profile {
     full_name: orNull(values.full_name),
     headline: orNull(values.headline),
     location: orNull(values.location),
+    email: orNull(values.email),
+    phone: orNull(values.phone),
+    links: splitLines(values.links),
     summary: orNull(values.summary),
     target_titles: splitList(values.target_titles),
     preferred_locations: splitList(values.preferred_locations),

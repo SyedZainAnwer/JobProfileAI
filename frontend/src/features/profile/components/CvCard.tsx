@@ -12,6 +12,8 @@ import type { CvUpload } from "@/types/api";
 import { useCvDocuments, useDeleteCv, useUploadCv } from "../queries";
 
 const MAX_MB = 10;
+const DOCX = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+const ACCEPTED = ["application/pdf", DOCX];
 
 interface CvCardProps {
   profileExists: boolean;
@@ -32,7 +34,7 @@ export function CvCard({ profileExists, onAddSkill, onAddLanguage }: CvCardProps
   const onFile = (file: File | undefined) => {
     setClientError(null);
     if (!file) return;
-    if (file.type && file.type !== "application/pdf") return setClientError("Only PDF files are supported.");
+    if (file.type && !ACCEPTED.includes(file.type)) return setClientError("Only PDF and Word (.docx) files are supported.");
     if (file.size > MAX_MB * 1024 * 1024) return setClientError(`The file is larger than ${MAX_MB} MB.`);
     upload.mutate(file, {
       onSuccess: (data) => {
@@ -47,7 +49,7 @@ export function CvCard({ profileExists, onAddSkill, onAddLanguage }: CvCardProps
     <Card>
       <CardHeader
         title="Master CV"
-        description="Upload your CV as PDF. Text is extracted locally; found skills are suggested, never added automatically."
+        description="Upload your CV as PDF or Word (.docx). The original is kept unchanged; found skills are suggested, never added automatically."
       />
       <div className="space-y-4 px-5 py-4">
         {!profileExists ? (
@@ -57,14 +59,14 @@ export function CvCard({ profileExists, onAddSkill, onAddLanguage }: CvCardProps
             <input
               ref={input}
               type="file"
-              accept="application/pdf,.pdf"
+              accept={`application/pdf,.pdf,${DOCX},.docx`}
               className="sr-only"
               id="cv-upload"
               onChange={(event) => onFile(event.target.files?.[0])}
             />
             <Button variant="secondary" loading={upload.isPending} onClick={() => input.current?.click()}>
               {!upload.isPending && <Upload aria-hidden className="size-4" />}
-              Upload PDF
+              Upload CV
             </Button>
             {(clientError || upload.isError) && (
               <p role="alert" className="text-sm text-danger">
@@ -113,7 +115,8 @@ export function CvCard({ profileExists, onAddSkill, onAddLanguage }: CvCardProps
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-fg">{doc.original_filename}</span>
                       <span className="text-xs text-muted">
-                        {doc.page_count} {doc.page_count === 1 ? "page" : "pages"} · uploaded{" "}
+                        {doc.page_count == null ? "Word" : `${doc.page_count} ${doc.page_count === 1 ? "page" : "pages"}`} ·
+                        uploaded{" "}
                         {formatRelative(doc.uploaded_at)}
                       </span>
                     </span>
