@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import type { CollectionRun, RunSourceResult } from "@/types/api";
 
-import { ActiveRunProgress } from "./SyncPanel";
+import { ActiveRunProgress, NextSyncInfo } from "./SyncPanel";
 
 const counters = {
   fetched: 0,
@@ -47,8 +47,12 @@ function run(patch: Partial<CollectionRun>): CollectionRun {
 
 describe("ActiveRunProgress", () => {
   it("shows a queued run as waiting for the worker", () => {
-    render(<ActiveRunProgress run={run({ status: "queued", started_at: null })} />);
-    expect(screen.getByText("Sync queued, waiting for the worker…")).toBeInTheDocument();
+    render(
+      <ActiveRunProgress run={run({ status: "queued", started_at: null })} />,
+    );
+    expect(
+      screen.getByText("Sync queued, waiting for the worker…"),
+    ).toBeInTheDocument();
   });
 
   it("shows live counters per source", () => {
@@ -57,7 +61,11 @@ describe("ActiveRunProgress", () => {
         run={run({
           source_results: [
             sourceResult({ status: "success", fetched: 2716, created: 26 }),
-            sourceResult({ source: { key: "greenhouse", name: "Greenhouse job boards" }, fetched: 450, created: 3 }),
+            sourceResult({
+              source: { key: "greenhouse", name: "Greenhouse job boards" },
+              fetched: 450,
+              created: 3,
+            }),
           ],
         })}
       />,
@@ -67,5 +75,28 @@ describe("ActiveRunProgress", () => {
     expect(screen.getByText("2,716 processed · 26 new")).toBeInTheDocument();
     expect(screen.getByText("success")).toBeInTheDocument();
     expect(screen.getByText("450 processed · 3 new")).toBeInTheDocument();
+  });
+});
+
+describe("NextSyncInfo", () => {
+  const now = new Date("2026-12-12T10:00:00Z");
+
+  it("shows when the next automatic sync starts", () => {
+    render(<NextSyncInfo nextAt="2026-12-13T09:00:00Z" now={now} />);
+    expect(
+      screen.getByText("Next automatic sync in 23 hours"),
+    ).toBeInTheDocument();
+  });
+
+  it("shows a past time as due now", () => {
+    render(<NextSyncInfo nextAt="2026-12-12T09:00:00Z" now={now} />);
+    expect(
+      screen.getByText("Next automatic sync is due now"),
+    ).toBeInTheDocument();
+  });
+
+  it("says when automatic sync is off", () => {
+    render(<NextSyncInfo nextAt={null} now={now} />);
+    expect(screen.getByText("Automatic sync is off")).toBeInTheDocument();
   });
 });

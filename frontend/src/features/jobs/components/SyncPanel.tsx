@@ -1,4 +1,11 @@
-import { AlertTriangle, CheckCircle2, ChevronDown, RefreshCw, XCircle } from "lucide-react";
+import {
+  AlertTriangle,
+  CheckCircle2,
+  ChevronDown,
+  Clock,
+  RefreshCw,
+  XCircle,
+} from "lucide-react";
 
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
@@ -10,7 +17,10 @@ import type { CollectionRun, RunStatus } from "@/types/api";
 
 import { useStartSync, useSyncStatus } from "../queries";
 
-const STATUS_TONE: Record<RunStatus, "success" | "warning" | "danger" | "accent" | "neutral"> = {
+const STATUS_TONE: Record<
+  RunStatus,
+  "success" | "warning" | "danger" | "accent" | "neutral"
+> = {
   success: "success",
   partial: "warning",
   failed: "danger",
@@ -31,25 +41,40 @@ function RunSummary({ run }: { run: CollectionRun }) {
         <span>{run.updated} updated</span>
         <span>{run.duplicates} duplicates skipped</span>
         <span>{run.filtered_out} not matching target roles</span>
-        {run.failed_requests > 0 && <span className="text-danger">{run.failed_requests} failed requests</span>}
+        {run.failed_requests > 0 && (
+          <span className="text-danger">
+            {run.failed_requests} failed requests
+          </span>
+        )}
       </p>
       {problems.length > 0 && (
         <details className="group text-sm">
           <summary className="flex cursor-pointer list-none items-center gap-1 text-muted hover:text-fg">
-            <ChevronDown aria-hidden className="size-4 transition-transform group-open:rotate-180" />
+            <ChevronDown
+              aria-hidden
+              className="size-4 transition-transform group-open:rotate-180"
+            />
             Source details ({problems.length})
           </summary>
           <ul className="mt-2 space-y-1.5 pl-5">
             {problems.map((r) => (
               <li key={r.source.key} className="flex gap-2">
                 {r.status === "failed" ? (
-                  <XCircle aria-hidden className="mt-0.5 size-4 shrink-0 text-danger" />
+                  <XCircle
+                    aria-hidden
+                    className="mt-0.5 size-4 shrink-0 text-danger"
+                  />
                 ) : (
-                  <AlertTriangle aria-hidden className="mt-0.5 size-4 shrink-0 text-warning" />
+                  <AlertTriangle
+                    aria-hidden
+                    className="mt-0.5 size-4 shrink-0 text-warning"
+                  />
                 )}
                 <span>
                   <span className="font-medium text-fg">{r.source.name}:</span>{" "}
-                  <span className="break-words text-muted">{r.error_message}</span>
+                  <span className="break-words text-muted">
+                    {r.error_message}
+                  </span>
                 </span>
               </li>
             ))}
@@ -79,17 +104,22 @@ export function ActiveRunProgress({ run }: { run: CollectionRun }) {
       {run.source_results.length > 0 && (
         <ul className="space-y-1 pl-6 text-sm text-muted">
           {run.source_results.map((r) => (
-            <li key={r.source.key} className="flex flex-wrap items-center gap-x-2">
+            <li
+              key={r.source.key}
+              className="flex flex-wrap items-center gap-x-2"
+            >
               <span className="font-medium text-fg">{r.source.name}</span>
               {r.status === "running" ? (
                 <span>
-                  {r.fetched.toLocaleString("en")} processed · {r.created.toLocaleString("en")} new
+                  {r.fetched.toLocaleString("en")} processed ·{" "}
+                  {r.created.toLocaleString("en")} new
                 </span>
               ) : (
                 <>
                   <Badge tone={STATUS_TONE[r.status]}>{r.status}</Badge>
                   <span>
-                    {r.fetched.toLocaleString("en")} processed · {r.created.toLocaleString("en")} new
+                    {r.fetched.toLocaleString("en")} processed ·{" "}
+                    {r.created.toLocaleString("en")} new
                   </span>
                 </>
               )}
@@ -98,6 +128,32 @@ export function ActiveRunProgress({ run }: { run: CollectionRun }) {
         </ul>
       )}
     </div>
+  );
+}
+
+/** "Next automatic sync in 23 hours" / "due now" / "off", from `next_scheduled_sync_at`. */
+export function NextSyncInfo({
+  nextAt,
+  now = new Date(),
+}: {
+  nextAt: string | null;
+  now?: Date;
+}) {
+  let text: string;
+  if (!nextAt) {
+    text = "Automatic sync is off";
+  } else if (new Date(nextAt).getTime() <= now.getTime()) {
+    text = "Next automatic sync is due now";
+  } else {
+    text = `Next automatic sync ${formatRelative(nextAt, now)}`;
+  }
+  return (
+    <p className="flex items-center gap-1.5 text-xs text-muted">
+      <Clock aria-hidden className="size-3.5" />
+      <span title={nextAt ? new Date(nextAt).toLocaleString() : undefined}>
+        {text}
+      </span>
+    </p>
   );
 }
 
@@ -130,18 +186,33 @@ export function SyncPanel() {
               Last successful sync {formatRelative(lastSuccess.finished_at)}
             </p>
           )}
+          {status.data && !active && (
+            <NextSyncInfo nextAt={status.data.next_scheduled_sync_at} />
+          )}
           {status.data && !status.data.worker.online && (
-            <p role="status" className="flex items-start gap-2 rounded-lg bg-warning-soft px-3 py-2 text-sm text-warning">
+            <p
+              role="status"
+              className="flex items-start gap-2 rounded-lg bg-warning-soft px-3 py-2 text-sm text-warning"
+            >
               <AlertTriangle aria-hidden className="mt-0.5 size-4 shrink-0" />
               <span>
-                The background worker is not running, so syncs stay queued. Start it with{" "}
+                The background worker is not running, so syncs stay queued.
+                Start it with{" "}
                 <code className="font-mono">flask scheduler run</code>.
               </span>
             </p>
           )}
-          {startSync.isError && <p className="text-sm text-danger">{errorMessage(startSync.error)}</p>}
+          {startSync.isError && (
+            <p className="text-sm text-danger">
+              {errorMessage(startSync.error)}
+            </p>
+          )}
         </div>
-        <Button onClick={() => startSync.mutate()} loading={startSync.isPending} disabled={Boolean(active)}>
+        <Button
+          onClick={() => startSync.mutate()}
+          loading={startSync.isPending}
+          disabled={Boolean(active)}
+        >
           {!startSync.isPending && <RefreshCw aria-hidden className="size-4" />}
           Sync jobs now
         </Button>

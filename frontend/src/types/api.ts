@@ -9,7 +9,8 @@ export type EmploymentType =
   | "contract"
   | "apprenticeship"
   | "unknown";
-export type Seniority = "intern" | "junior" | "mid" | "senior" | "lead" | "unknown";
+export type Seniority =
+  "intern" | "junior" | "mid" | "senior" | "lead" | "unknown";
 export type RunStatus = "queued" | "running" | "success" | "partial" | "failed";
 export type RunTrigger = "manual" | "scheduled" | "cli";
 
@@ -116,6 +117,8 @@ export interface SyncStatus {
   latest_run: CollectionRun | null;
   last_successful_run: CollectionRun | null;
   worker: { online: boolean; last_heartbeat_at: string | null };
+  /** When the next automatic run starts (in the past = due now); null when auto-sync is off. */
+  next_scheduled_sync_at: string | null;
 }
 
 export interface JobSource {
