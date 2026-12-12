@@ -128,3 +128,22 @@ automatic e-mails). Time zone and hour are settings; `tzdata` is a dependency.
 Tests now enable `PRAGMA foreign_keys` so `ON DELETE` rules behave as in PostgreSQL. Not enabled for the app
 itself: SQLite is only a test database, and Alembic's batch migrations on SQLite need it off.
 
+### D25 – Hand-written charts, validated palette (2026-12-12)
+The six dashboard charts are small HTML/CSS components (`frontend/src/components/charts`: bar list, columns, meters,
+card with table view) instead of a chart library: the forms are simple, it adds no dependency or bundle weight, and
+the tokens stay ours. One data hue (`--chart-1`) plus a gray for de-emphasised data (`--chart-muted`), checked with a
+palette validator for light and dark against the panel colour. The gray is low-contrast on purpose, so every value
+is also printed as text and every chart has a table view. Status colours are not used for data.
+
+### D26 – Statistics, rule-based suggestions and AI text are kept apart (2026-12-12)
+The spec asks to separate facts from AI suggestions. Statistics are counted in SQL/Python and shown as numbers.
+Suggestions come from fixed, tested rules with minimum sample sizes (≥ 3 jobs or submissions) and always show the
+numbers they are based on; they never claim a skill you lack. The AI summary is optional, on demand and not
+stored; the model receives only aggregate numbers and skill names (no job descriptions, no CV), and its sentences
+pass the Phase 3 fact check against those numbers. Each kind has its own label in the UI.
+
+### D27 – Job categories from titles (2026-12-12)
+"Applications by job category" uses a keyword classifier on the job title (full-stack, frontend, backend, mobile,
+data & AI, DevOps & cloud, QA, software engineering, other; first match wins). It is cheap, predictable and works
+for manually entered applications without a job record. No schema change.
+

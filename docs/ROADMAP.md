@@ -70,9 +70,17 @@ uploads give suggestions only), and translation of profile texts for German CVs.
 | Backend tests (231) / frontend tests (64) | ✅ |
 | **Acceptance: I can manage all my job applications in one place** | 🟡 needs `flask db upgrade` and use with real applications |
 
-## Phase 5 – Dashboard and analytics ⬜
+## Phase 5 – Dashboard and analytics 🟡
 
-Statistics, charts, AI insights (clearly separated from facts).
+| Task | Status |
+|---|---|
+| Job discovery statistics: active, new this week, matching your profile (good/strong), saved, awaiting review | ✅ |
+| Application statistics for 30 days / 90 days / 12 months / all time: total, submitted, interviews, offers, rejections, response rate | ✅ |
+| Charts: applications over time, conversion (response/interview/offer), status distribution, by job category, jobs by location, most requested technologies; each with a table view | ✅ |
+| Suggestions derived by fixed rules, each showing the numbers it is based on ("Derived from your data") | ✅ |
+| Optional AI summary from the aggregate numbers only, fact-checked, labelled "AI-generated", not stored | ✅ |
+| Backend tests (258) / frontend tests (73) | ✅ |
+| **Acceptance: I can understand the progress and effectiveness of my job search** | 🟡 needs use with real jobs and applications |
 
 ## Phase 6 – Improvements ⬜
 

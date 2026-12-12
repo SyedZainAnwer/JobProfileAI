@@ -117,6 +117,25 @@ Base path `/api/v1`. Live OpenAPI: `http://localhost:5001/api/docs` (JSON at `/a
 
 `GET /jobs/{id}` includes `application: {id, status}` when the job is tracked.
 
-## Planned (later phases)
+### Dashboard (Phase 5)
 
-`GET /dashboard/stats`.
+| Method | Path | Notes |
+|---|---|---|
+| GET | `/dashboard/stats` | `range=30d\|90d\|365d\|all` (default `90d`). `jobs` (current state), `applications` (in range), `charts`, `observations` |
+| POST | `/dashboard/insights/ai` | `{range}` → `{summary, removed, model, generated_at}`. Not stored. `503 llm_unavailable`, `502 llm_invalid_output` |
+
+`jobs`: `active`, `new_this_week`, `scored`, `good_matches`, `strong_matches`, `saved`, `awaiting_review` (good or
+strong, neither saved nor tracked), `graduate_friendly`. Active means active and not a duplicate.
+
+`applications`: an application is in the range when it was submitted (`applied_on`), or created if never submitted.
+`submitted` = applied or any later status (rejected only if it was applied before); `responses` = submitted and reached
+screening, an interview, an offer or a rejection; `interviews` = reached an interview status or has an interview
+event. Rates are shares of `submitted` (`null` when nothing was submitted).
+
+`charts`: `applications_over_time` (`interval` week ≤ 120 days, else month; empty periods included),
+`status_distribution` (all 9 statuses), `funnel`, `applications_by_category` (category from the job title),
+`jobs_by_location` (top 8 + Other), `top_technologies` (top 12 skills by active jobs, with `status`
+have/related/missing against your profile).
+
+`observations`: `{id, text, basis, action?}` computed by fixed rules (`backend/app/analytics/insights.py`); `basis`
+names the numbers each one uses.

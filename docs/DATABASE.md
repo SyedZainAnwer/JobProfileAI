@@ -118,4 +118,4 @@ Per-source result of a run: `run_id` (FK, cascade), `source_id`, `status`, times
 
 ## Planned tables
 
-None for Phase 5 (analytics are computed from the existing tables).
+Phase 5 added no tables: dashboard statistics are computed on request from the existing tables.

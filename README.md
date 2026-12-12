@@ -3,7 +3,7 @@
 A local-first, AI-assisted job search assistant: it collects software vacancies from public job APIs, ranks them
 against your profile, helps prepare factual applications and tracks them. It never submits applications for you.
 
-**Status:** Phase 1 (job discovery) and Phase 2 (profile and matching) are implemented. See [docs/ROADMAP.md](docs/ROADMAP.md).
+**Status:** Phases 1–5 (job discovery, profile and matching, application studio, tracking, dashboard) are implemented. See [docs/ROADMAP.md](docs/ROADMAP.md).
 
 | Layer | Stack |
 |---|---|

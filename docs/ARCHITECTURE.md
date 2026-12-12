@@ -26,6 +26,7 @@ JobPilot AI is a **modular monolith** with three runtime processes and no extern
 | `collectors/` | One class per source: `fetch()` yields raw listings, `normalize()` returns `NormalizedJob` |
 | `normalization/` | Source-independent parsing (HTML→text, location, work mode, employment type, seniority, language) |
 | `models/` | SQLAlchemy models (portable: JSONB/JSON, VARCHAR enums, UTC datetimes) |
+| `analytics/` | Dashboard helpers: job categories from titles, rule-based suggestions, AI summary |
 | `studio/` | Application documents: content model, templates, rule-based builder, AI fact check, DOCX/PDF export |
 | `tasks/` | Scheduler worker |
 
@@ -148,3 +149,15 @@ rejected/withdrawn applications have none. Date-based reminders fire at the conf
 `tzdata` package so slim containers work). Reminders are shown in the app (menu badge, dashboard, application page);
 nothing is e-mailed. Marking a follow-up done adds "Followed up" to the timeline.
 
+## Dashboard and analytics
+
+`dashboard_service.stats(range)` computes everything on request from the existing tables (no cache, no new table):
+job counts describe the current state, application counts the selected period. Applications are reduced to facts
+once (statuses reached, including those in the timeline, so an application that was rejected after an interview
+still counts as interviewed), then aggregated for the tiles and charts.
+
+Three kinds of content are kept apart (D26): **statistics** (counted), **suggestions** (fixed rules in
+`analytics/insights.py`, each with its basis) and the optional **AI summary** (`analytics/ai_summary.py`, local
+Ollama, aggregate numbers only, fact-checked, not stored). The frontend labels them "Derived from your data" and
+"AI-generated". Charts are hand-written components with a table view (D25); the period filter keeps the previous
+numbers visible (dimmed) while the next period loads.
