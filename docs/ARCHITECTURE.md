@@ -133,3 +133,18 @@ job's title/company/city and the skill names and tasks from the job analysis. Th
   under `DATA_DIR/documents/` (mode 600).
 - **Human in the loop** – nothing is submitted or e-mailed. "Approved" is a mark for the user.
 
+## Application tracking
+
+`application_service` owns the board. Moving a card renumbers the target (and source) column, so `position` is
+always 0..n-1 per status. A status change adds one timeline event: the specific one where it exists (*applied* →
+application submitted, *recruiter screening* → recruiter contacted, *offer*, *rejected*, *withdrawn*), otherwise
+"status changed" with from/to. Linking a document version, scheduling an interview and generating a document for a
+tracked job are recorded too.
+
+**Reminders** are derived from the application's state after every change (`sync_reminders`): while *applied* a
+follow-up (default 7 days) and a "no answer yet" review (21 days); your own follow-up date; 24 h before the next
+interview. Each has an `auto_key`; open automatic reminders that no longer apply are removed, done ones are kept,
+rejected/withdrawn applications have none. Date-based reminders fire at the configured local hour (IANA time zone,
+`tzdata` package so slim containers work). Reminders are shown in the app (menu badge, dashboard, application page);
+nothing is e-mailed. Marking a follow-up done adds "Followed up" to the timeline.
+

@@ -103,8 +103,19 @@ Per-source result of a run: `run_id` (FK, cascade), `source_id`, `status`, times
 - `candidate_profiles` gained `email`, `phone` and `links` (used only in document headers; not part of the matching
   signature, so editing them does not rescore jobs).
 
+## Phase 4 tables
+
+- `applications` – one per job (`job_id` unique, `SET NULL` if the job row is deleted) or entered by hand
+  (`job_id` NULL). Snapshot: `company`, `job_title`, `job_url`, `description_snapshot`, `match_score` (at tracking,
+  refreshed when the status becomes *applied*). `status` (9 values) + `position` (order in the Kanban column,
+  index on both), `applied_on`, `follow_up_on`, `cv_document_id` / `cover_letter_document_id` (→
+  `application_documents`, `SET NULL`), recruiter name/e-mail/phone, `next_interview_at`, `interview_notes`,
+  `salary_offered` + currency, `notes`, timestamps.
+- `application_events` – append-only timeline: `event_type`, `occurred_at`, `from_status`/`to_status`, `note`,
+  `automatic` (false = added by you).
+- `reminders` – `kind` (follow_up, interview, review, custom), `title`, `due_at` (UTC), `done_at`, `auto_key`
+  (unique per application; identifies automatic reminders so they are created once and moved, not duplicated).
+
 ## Planned tables
 
-| Phase | Tables |
-|---|---|
-| 4 | `applications`, `application_events`, `reminders` |
+None for Phase 5 (analytics are computed from the existing tables).

@@ -99,6 +99,24 @@ Base path `/api/v1`. Live OpenAPI: `http://localhost:5001/api/docs` (JSON at `/a
 `cover_letter`: sender, recipient, date, subject, salutation, paragraphs, closing, signature; `answers`: list of
 `{key, question, answer}`). See `backend/app/studio/content.py`.
 
+### Applications and reminders (Phase 4)
+
+| Method | Path | Notes |
+|---|---|---|
+| GET | `/applications` | All applications in board order; filters `status`, `q` (company/title). Each has `next_reminder`, `overdue_reminders` |
+| POST | `/applications` | `{job_id}` or `{company, job_title, job_url?, description?}`, optional `status`, `notes`. `409 already_tracked` with `details.application_id` |
+| GET | `/applications/{id}` | Detail with `events` (newest first), `reminders`, linked `cv_document` / `cover_letter_document`, `job_active` |
+| PATCH | `/applications/{id}` | Partial update; `null` clears a field. Status changes and document links go on the timeline. `422 invalid_document` |
+| POST | `/applications/{id}/move` | `{status, position}` – Kanban drag and drop |
+| DELETE | `/applications/{id}` | Deletes timeline and reminders too; generated documents are kept |
+| POST | `/applications/{id}/events` | `{event_type, note?, occurred_at?}` for manual types (note, recruiter_contacted, interview_completed, followed_up, …); no future dates |
+| POST | `/applications/{id}/reminders` | `{title, due_at}` (timestamp with offset) |
+| GET | `/reminders` | `state=open\|done\|all`; `meta.overdue` = open reminders already due |
+| PATCH / DELETE | `/reminders/{id}` | `{done?, due_at?, title?}` / delete (only your own; automatic ones are marked done) |
+| GET / PUT | `/settings/reminders` | `{follow_up_days, review_after_days, interview_hours_before, hour_of_day, timezone}`; saving moves open automatic reminders |
+
+`GET /jobs/{id}` includes `application: {id, status}` when the job is tracked.
+
 ## Planned (later phases)
 
-`/applications`, `GET /dashboard/stats`.
+`GET /dashboard/stats`.

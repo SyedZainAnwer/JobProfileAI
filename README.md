@@ -92,6 +92,13 @@ from your profile; anything they cannot know appears as a `[placeholder]`. Edit 
 version), then download PDF or Word. JobPilot never sends anything: you submit applications yourself. Add your
 e-mail, phone and links on **My profile** so they appear in the document header.
 
+### Tracking applications
+
+On a job page choose **Track application**, or add one by hand on **My applications**. Move cards between the
+nine statuses (drag and drop, or the menu on each card), and keep dates, recruiter details, interview notes and
+the CV/cover letter versions you sent on the application page. Follow-up, "no answer yet" and interview reminders
+appear in the menu and on the dashboard; set the intervals in Settings → Reminders. Nothing is e-mailed.
+
 ### Everything in Docker
 
 ```bash

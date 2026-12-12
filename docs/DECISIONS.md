@@ -109,3 +109,22 @@ the user adds them in the UI.
 Accepted when the file is a zip containing `word/document.xml`; entry count and unpacked size are checked before
 python-docx parses it (zip bomb protection). Page count is `NULL` for DOCX.
 
+### D21 – Applications keep a snapshot of the job (2026-12-12)
+Title, company, URL, description and match score are copied when you start tracking, so an application stays
+complete when the posting disappears or is re-scored. The match score is refreshed once more when the status
+becomes *applied* ("score at application time"). One application per job (unique `job_id`); a second attempt
+returns `409` with the existing id.
+
+### D22 – Kanban without a drag-and-drop library (2026-12-12)
+Native HTML5 drag and drop on desktop, and a status menu on every card for keyboard users and tablets (HTML5 DnD
+does not work with touch). Moves are optimistic and rolled back on error. No new dependency.
+
+### D23 – Derived, idempotent reminders (2026-12-12)
+Automatic reminders are recomputed from the application state instead of being scheduled by the worker, keyed by
+`auto_key` so they are never duplicated and move when settings change. In-app only for now (the spec forbids
+automatic e-mails). Time zone and hour are settings; `tzdata` is a dependency.
+
+### D24 – Foreign keys enforced in SQLite tests (2026-12-12)
+Tests now enable `PRAGMA foreign_keys` so `ON DELETE` rules behave as in PostgreSQL. Not enabled for the app
+itself: SQLite is only a test database, and Alembic's batch migrations on SQLite need it off.
+

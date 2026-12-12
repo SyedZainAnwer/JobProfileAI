@@ -57,9 +57,18 @@ Legend: ✅ done · 🟡 partly done / needs verification · ⬜ not started
 Not done: structured extraction of a CV into profile fields (the profile is still entered or imported as JSON;
 uploads give suggestions only), and translation of profile texts for German CVs.
 
-## Phase 4 – Application tracking ⬜
+## Phase 4 – Application tracking 🟡
 
-Applications, Kanban board, event timeline, reminders, follow-ups, document links.
+| Task | Status |
+|---|---|
+| Applications from a job (snapshot of title, company, URL, description, match score) or entered by hand | ✅ |
+| Kanban board with the 9 statuses; drag and drop, plus a status menu on each card for keyboard and tablet | ✅ |
+| Detail page: dates, recruiter, interview, salary offered, notes, linked CV and cover letter versions | ✅ |
+| Timeline: automatic events (status changes, documents generated/linked, interview scheduled) and your own | ✅ |
+| Reminders: follow-up and "no answer yet" after applying, interview, your follow-up date, custom; in-app only | ✅ |
+| Configurable intervals, time of day and time zone (Settings → Reminders); due count in the menu and dashboard | ✅ |
+| Backend tests (231) / frontend tests (64) | ✅ |
+| **Acceptance: I can manage all my job applications in one place** | 🟡 needs `flask db upgrade` and use with real applications |
 
 ## Phase 5 – Dashboard and analytics ⬜
 
