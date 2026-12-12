@@ -88,7 +88,13 @@ class JobSummaryOut(BaseModel):
         )
 
 
+class TrackedApplicationOut(BaseModel):
+    id: int
+    status: str
+
+
 class JobDetailOut(JobSummaryOut):
+    application: TrackedApplicationOut | None = None  # set when you track this job
     region: str | None
     company_website: str | None
     description_text: str | None

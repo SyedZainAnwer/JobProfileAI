@@ -22,7 +22,7 @@ from app.ai.ollama import OllamaClient
 from app.extensions import db
 from app.matching.requirements import JobRequirements
 from app.models import AnalysisMethod, ApplicationDocument, CandidateProfile, DocumentSource, DocumentType, Job
-from app.services import matching_service, profile_service
+from app.services import application_service, matching_service, profile_service
 from app.studio import ai, builder, export
 from app.studio.content import CONTENT_ADAPTER, placeholders
 from app.studio.templates import TEMPLATES, suggest_template
@@ -154,6 +154,7 @@ def generate(
         profile_signature=profile_service.signature(profile),
     )
     logger.info("Generated %s v%d for job %s (%s)", doc_type, document.version, job.id, method)
+    application_service.on_document_generated(document)
     return document
 
 

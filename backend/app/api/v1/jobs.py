@@ -14,10 +14,11 @@ from app.schemas.jobs import (
     OverrideBody,
     SaveBody,
     SavedJobOut,
+    TrackedApplicationOut,
 )
 from app.schemas.matching import MatchOut
 from app.schemas.sync import CollectionRunOut, SyncRequestBody
-from app.services import job_service, matching_service, sync_service
+from app.services import application_service, job_service, matching_service, sync_service
 
 bp = APIBlueprint("jobs", __name__, url_prefix="/api/v1/jobs", abp_tags=[Tag(name="jobs")])
 
@@ -51,14 +52,16 @@ def job_facets():
 @bp.get("/<int:job_id>", responses={200: JobDetailOut})
 def get_job(path: JobPath):
     job = _job(path.job_id)
-    return ok(
-        JobDetailOut.from_job(
-            job,
-            match=matching_service.get_match(job.id),
-            saved=bool(job_service.saved_ids([job.id])),
-            skills=job_service.skills_for([job.id]).get(job.id),
-        )
+    out = JobDetailOut.from_job(
+        job,
+        match=matching_service.get_match(job.id),
+        saved=bool(job_service.saved_ids([job.id])),
+        skills=job_service.skills_for([job.id]).get(job.id),
     )
+    tracked = application_service.for_job(job.id)
+    if tracked is not None:
+        out.application = TrackedApplicationOut(id=tracked.id, status=str(tracked.status))
+    return ok(out)
 
 
 def _job(job_id: int):
