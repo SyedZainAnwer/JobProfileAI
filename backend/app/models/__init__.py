@@ -1,11 +1,15 @@
 """Import every model here so Alembic autogenerate sees the full metadata."""
 
+from app.models.application import Application, ApplicationEvent, Reminder
 from app.models.collection_run import COUNTER_FIELDS, CollectionRun, CollectionRunSource
 from app.models.document import ApplicationDocument
 from app.models.enums import (
+    CLOSED_STATUSES,
     DEGREE_RANK,
     LANGUAGE_RANK,
     AnalysisMethod,
+    ApplicationEventType,
+    ApplicationStatus,
     DegreeLevel,
     DocumentSource,
     DocumentType,
@@ -13,6 +17,7 @@ from app.models.enums import (
     EmploymentType,
     LanguageLevel,
     Recommendation,
+    ReminderKind,
     RunStatus,
     RunTrigger,
     Seniority,
@@ -35,12 +40,17 @@ from app.models.setting import AppSetting
 from app.models.user import User
 
 __all__ = [
+    "CLOSED_STATUSES",
     "COUNTER_FIELDS",
     "DEGREE_RANK",
     "LANGUAGE_RANK",
     "AnalysisMethod",
     "AppSetting",
+    "Application",
     "ApplicationDocument",
+    "ApplicationEvent",
+    "ApplicationEventType",
+    "ApplicationStatus",
     "CandidateProfile",
     "CollectionRun",
     "CollectionRunSource",
@@ -62,6 +72,8 @@ __all__ = [
     "ProfileProject",
     "ProfileSkill",
     "Recommendation",
+    "Reminder",
+    "ReminderKind",
     "RunStatus",
     "RunTrigger",
     "SavedJob",

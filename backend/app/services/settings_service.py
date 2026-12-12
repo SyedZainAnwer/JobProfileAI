@@ -14,6 +14,7 @@ from app.utils.time import ensure_utc, utcnow
 COLLECTION_KEY = "collection"
 MATCHING_KEY = "matching"
 HEARTBEAT_KEY = "scheduler_heartbeat"
+REMINDERS_KEY = "reminders"
 
 DEFAULT_TARGET_KEYWORDS = [
     "developer",
@@ -102,6 +103,33 @@ class MatchingSettings(BaseModel):
     weights: MatchingWeights = Field(default_factory=MatchingWeights)
 
 
+class ReminderSettings(BaseModel):
+    """Intervals for automatic in-app reminders. Nothing is ever e-mailed."""
+
+    follow_up_days: int = Field(default=7, ge=1, le=60, description="Follow up this many days after applying")
+    review_after_days: int = Field(default=21, ge=1, le=120, description="Review an unanswered application after")
+    interview_hours_before: int = Field(default=24, ge=1, le=168)
+    hour_of_day: int = Field(default=9, ge=0, le=23, description="Local time for date-based reminders")
+    timezone: str = Field(default="Europe/Berlin", max_length=64)
+
+    @field_validator("timezone")
+    @classmethod
+    def _zone(cls, value: str) -> str:
+        from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
+
+        try:
+            ZoneInfo(value)
+        except (ZoneInfoNotFoundError, ValueError) as exc:
+            raise ValueError(f"unknown time zone: {value!r}") from exc
+        return value
+
+    @model_validator(mode="after")
+    def _order(self) -> ReminderSettings:
+        if self.review_after_days <= self.follow_up_days:
+            raise ValueError("review_after_days must be greater than follow_up_days")
+        return self
+
+
 def _get_row(key: str) -> AppSetting | None:
     return db.session.execute(db.select(AppSetting).filter_by(key=key)).scalar_one_or_none()
 
@@ -132,6 +160,17 @@ def get_matching_settings() -> MatchingSettings:
 
 def save_matching_settings(settings: MatchingSettings) -> MatchingSettings:
     _put(MATCHING_KEY, settings.model_dump(mode="json"))
+    db.session.commit()
+    return settings
+
+
+def get_reminder_settings() -> ReminderSettings:
+    row = _get_row(REMINDERS_KEY)
+    return ReminderSettings.model_validate(row.value if row else {})
+
+
+def save_reminder_settings(settings: ReminderSettings) -> ReminderSettings:
+    _put(REMINDERS_KEY, settings.model_dump(mode="json"))
     db.session.commit()
     return settings
 

@@ -118,3 +118,42 @@ class DocumentType(StrEnum):
 class DocumentSource(StrEnum):
     GENERATED = "generated"  # by the rules (optionally refined by the local LLM)
     EDITED = "edited"  # saved by the user as a new version
+
+
+class ApplicationStatus(StrEnum):
+    INTERESTED = "interested"
+    PREPARING = "preparing"
+    APPLIED = "applied"
+    RECRUITER_SCREENING = "recruiter_screening"
+    TECHNICAL_INTERVIEW = "technical_interview"
+    FINAL_INTERVIEW = "final_interview"
+    OFFER = "offer"
+    REJECTED = "rejected"
+    WITHDRAWN = "withdrawn"
+
+
+CLOSED_STATUSES = frozenset({ApplicationStatus.REJECTED, ApplicationStatus.WITHDRAWN})
+
+
+class ApplicationEventType(StrEnum):
+    JOB_SAVED = "job_saved"
+    APPLICATION_STARTED = "application_started"
+    DOCUMENTS_GENERATED = "documents_generated"
+    DOCUMENTS_LINKED = "documents_linked"
+    APPLICATION_SUBMITTED = "application_submitted"
+    RECRUITER_CONTACTED = "recruiter_contacted"
+    INTERVIEW_SCHEDULED = "interview_scheduled"
+    INTERVIEW_COMPLETED = "interview_completed"
+    OFFER_RECEIVED = "offer_received"
+    REJECTION_RECEIVED = "rejection_received"
+    WITHDRAWN = "withdrawn"
+    STATUS_CHANGED = "status_changed"
+    FOLLOWED_UP = "followed_up"
+    NOTE = "note"
+
+
+class ReminderKind(StrEnum):
+    FOLLOW_UP = "follow_up"
+    INTERVIEW = "interview"
+    REVIEW = "review"
+    CUSTOM = "custom"
