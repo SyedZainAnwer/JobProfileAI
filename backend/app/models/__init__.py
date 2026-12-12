@@ -24,6 +24,7 @@ from app.models.enums import (
     SkillLevel,
     WorkMode,
 )
+from app.models.interview import InterviewPrep
 from app.models.job import Job
 from app.models.job_source import JobSource
 from app.models.matching import JobAnalysis, JobMatch, JobSkill, SavedJob
@@ -60,6 +61,7 @@ __all__ = [
     "DocumentType",
     "EducationStatus",
     "EmploymentType",
+    "InterviewPrep",
     "Job",
     "JobAnalysis",
     "JobMatch",
