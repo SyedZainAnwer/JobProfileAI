@@ -4,7 +4,7 @@ import httpx
 import pytest
 
 from app.extensions import db
-from app.models import CollectionRun, Job, JobSource, RunStatus, RunTrigger
+from app.models import CollectionRun, CollectionRunSource, Job, JobSource, RunStatus, RunTrigger
 from app.services import settings_service, sync_service
 from app.services.sync_lock import sync_lock
 from app.utils.time import utcnow
@@ -143,3 +143,24 @@ def test_failed_run_retries_within_an_hour(seeded):
     )
     db.session.commit()
     assert sync_service.is_scheduled_sync_due(settings)
+
+
+def test_progress_is_saved_while_a_source_is_running(seeded, http_factory, monkeypatch):
+    only_arbeitnow()
+    monkeypatch.setattr(sync_service, "COMMIT_EVERY", 2)
+    snapshots: list[tuple[RunStatus, int, int]] = []
+    original = sync_service._save_progress
+
+    def spy(result, counters):
+        original(result, counters)
+        row = db.session.execute(db.select(CollectionRunSource).filter_by(id=result.id)).scalar_one()
+        snapshots.append((row.status, row.fetched, db.session.query(Job).count()))
+
+    monkeypatch.setattr(sync_service, "_save_progress", spy)
+    run = sync_service.run_sync_now(RunTrigger.CLI, http_factory=http_factory(arbeitnow_routes()))
+
+    # 5 listings, saved after the 2nd and 4th, including filtered and invalid ones.
+    assert [(s, f) for s, f, _ in snapshots] == [(RunStatus.RUNNING, 2), (RunStatus.RUNNING, 4)]
+    assert snapshots[0][2] == 2  # jobs stored so far are committed with the progress
+    assert run.source_results[0].fetched == 5
+    assert run.source_results[0].status == RunStatus.SUCCESS

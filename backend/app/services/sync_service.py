@@ -10,7 +10,7 @@ from __future__ import annotations
 import logging
 from collections.abc import Callable
 from dataclasses import dataclass, fields
-from datetime import timedelta
+from datetime import datetime, timedelta
 
 from flask import current_app
 from pydantic import ValidationError
@@ -216,23 +216,9 @@ def _collect_source(
         seen: set[str] = set()
         for raw in collector.fetch():
             counters.fetched += 1
-            try:
-                job = collector.normalize(raw)
-            except (ValidationError, ValueError, TypeError, KeyError) as exc:
-                counters.invalid += 1
-                logger.warning("Skipped invalid listing from %s: %s", source.key, type(exc).__name__)
-                continue
-            if job.external_id in seen:
-                counters.duplicates += 1
-                continue
-            seen.add(job.external_id)
-            if not is_relevant(job, settings, require_known_country=collector.requires_known_country):
-                counters.filtered_out += 1
-                continue
-            outcome = dedup_service.upsert_job(source, job, now)
-            setattr(counters, outcome.value, getattr(counters, outcome.value) + 1)
+            _process_listing(collector, source, raw, settings, now, seen, counters)
             if counters.fetched % COMMIT_EVERY == 0:
-                db.session.commit()
+                _save_progress(result, counters)
         db.session.commit()
         if collector.stats.failed_requests:
             status = RunStatus.PARTIAL
@@ -264,6 +250,39 @@ def _collect_source(
     result.finished_at = utcnow()
     db.session.commit()
     return result
+
+
+def _process_listing(
+    collector: BaseCollector,
+    source: JobSource,
+    raw: dict,
+    settings: CollectionSettings,
+    now: datetime,
+    seen: set[str],
+    counters: Counters,
+) -> None:
+    """Normalise, filter and store one raw listing, updating the counters."""
+    try:
+        job = collector.normalize(raw)
+    except (ValidationError, ValueError, TypeError, KeyError) as exc:
+        counters.invalid += 1
+        logger.warning("Skipped invalid listing from %s: %s", source.key, type(exc).__name__)
+        return
+    if job.external_id in seen:
+        counters.duplicates += 1
+        return
+    seen.add(job.external_id)
+    if not is_relevant(job, settings, require_known_country=collector.requires_known_country):
+        counters.filtered_out += 1
+        return
+    outcome = dedup_service.upsert_job(source, job, now)
+    setattr(counters, outcome.value, getattr(counters, outcome.value) + 1)
+
+
+def _save_progress(result: CollectionRunSource, counters: Counters) -> None:
+    """Commit stored jobs and the counters so far, so the UI can show progress of a running source."""
+    counters.apply_to(result)
+    db.session.commit()
 
 
 def _deactivate_stale(source: JobSource, inactive_after_days: int) -> int:
