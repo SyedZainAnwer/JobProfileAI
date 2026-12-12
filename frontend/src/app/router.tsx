@@ -7,6 +7,7 @@ import { JobDetailPage } from "@/features/jobs/JobDetailPage";
 import { SavedJobsPage } from "@/features/jobs/SavedJobsPage";
 import { jobSearchSchema } from "@/features/jobs/search";
 import { ComingSoonPage } from "@/features/placeholder/ComingSoonPage";
+import { ProfilePage } from "@/features/profile/ProfilePage";
 import { SettingsPage } from "@/features/settings/SettingsPage";
 
 import { AuthGate } from "./AuthGate";
@@ -39,13 +40,7 @@ const placeholder = (path: string, title: string, phase: number, description: st
 
 const settingsRoute = createRoute({ getParentRoute: () => rootRoute, path: "/settings", component: SettingsPage });
 const savedRoute = createRoute({ getParentRoute: () => rootRoute, path: "/saved", component: SavedJobsPage });
-const profileRoute = createRoute({
-  getParentRoute: () => rootRoute,
-  path: "/profile",
-  component: () => (
-    <ComingSoonPage title="My profile" phase={2} description="Manage experience, skills, education, languages and preferences." />
-  ),
-});
+const profileRoute = createRoute({ getParentRoute: () => rootRoute, path: "/profile", component: ProfilePage });
 
 const routeTree = rootRoute.addChildren([
   dashboardRoute,
