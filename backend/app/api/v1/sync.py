@@ -29,6 +29,7 @@ def sync_status():
             latest_run=_run_out(sync_service.last_run((RunStatus.SUCCESS, RunStatus.PARTIAL, RunStatus.FAILED))),
             last_successful_run=_run_out(sync_service.last_run((RunStatus.SUCCESS, RunStatus.PARTIAL))),
             worker=WorkerStatusOut(online=online, last_heartbeat_at=heartbeat),
+            next_scheduled_sync_at=sync_service.next_scheduled_sync_at(settings_service.get_collection_settings()),
         )
     )
 

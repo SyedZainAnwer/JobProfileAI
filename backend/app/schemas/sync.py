@@ -60,6 +60,9 @@ class SyncStatusOut(BaseModel):
     latest_run: CollectionRunOut | None
     last_successful_run: CollectionRunOut | None
     worker: WorkerStatusOut
+    next_scheduled_sync_at: datetime | None = Field(
+        description="When the worker starts the next automatic run (past = due now); null if auto-sync is off."
+    )
 
 
 class SourcePath(BaseModel):

@@ -23,7 +23,7 @@ Base path `/api/v1`. Live OpenAPI: `http://localhost:5001/api/docs` (JSON at `/a
 | GET | `/jobs/facets` | `{cities, companies, sources}` value counts for filters |
 | GET | `/jobs/{id}` | Job detail incl. `description_text`, `tags`; `404` if missing |
 | POST | `/jobs/sync` | Body `{sources?: string[]}`. Queues a run → `202`, `meta.created=false` if one was already active; `422 unknown_source` |
-| GET | `/sync/status` | `{active_run, latest_run, last_successful_run, worker: {online, last_heartbeat_at}}` |
+| GET | `/sync/status` | `{active_run, latest_run, last_successful_run, worker: {online, last_heartbeat_at}, next_scheduled_sync_at}` (null = auto-sync off) |
 | GET | `/sync/runs?limit=20` | Recent runs with per-source results |
 | GET | `/settings/collection` | Collection settings |
 | PUT | `/settings/collection` | Replace collection settings (validated) |

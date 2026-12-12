@@ -1,6 +1,9 @@
+from datetime import datetime, timedelta
+
 from app.extensions import db
-from app.models import CollectionRun, RunStatus
+from app.models import CollectionRun, RunStatus, RunTrigger
 from app.services import settings_service
+from app.utils.time import utcnow
 
 
 def test_sync_queues_a_run_idempotently(auth_client):
@@ -68,3 +71,15 @@ def test_list_and_update_sources(auth_client):
     bad = auth_client.patch("/api/v1/sources/greenhouse", json={"config": {"boards": ["../etc"]}})
     assert bad.status_code == 422
     assert auth_client.patch("/api/v1/sources/nope", json={"enabled": True}).status_code == 404
+
+
+def test_sync_status_reports_next_scheduled_sync(auth_client):
+    started = utcnow() - timedelta(hours=1)
+    db.session.add(CollectionRun(trigger=RunTrigger.SCHEDULED, status=RunStatus.SUCCESS, started_at=started))
+    db.session.commit()
+    next_at = auth_client.get("/api/v1/sync/status").json["data"]["next_scheduled_sync_at"]
+    assert datetime.fromisoformat(next_at) == started + timedelta(hours=24)
+
+    current = auth_client.get("/api/v1/settings/collection").json["data"]
+    auth_client.put("/api/v1/settings/collection", json={**current, "auto_sync_enabled": False})
+    assert auth_client.get("/api/v1/sync/status").json["data"]["next_scheduled_sync_at"] is None
