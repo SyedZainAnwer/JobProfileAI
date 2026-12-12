@@ -24,6 +24,9 @@ const baseJob: JobSummary = {
   duplicate_of_id: null,
   application_url: "https://example.test/apply",
   source: { key: "arbeitnow", name: "Arbeitnow" },
+  match: null,
+  saved: false,
+  skills: [],
 };
 
 describe("JobCard", () => {

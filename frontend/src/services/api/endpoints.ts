@@ -1,6 +1,14 @@
 import type {
+  AiStatus,
   CollectionRun,
   CollectionSettings,
+  CvDocument,
+  CvUpload,
+  MatchDetail,
+  MatchingStatus,
+  MatchingWeights,
+  Profile,
+  Recommendation,
   JobDetail,
   JobFacets,
   JobSource,
@@ -21,6 +29,11 @@ export interface JobListParams {
   employment_type?: string;
   seniority?: string;
   language?: string;
+  skill?: string;
+  min_score?: number;
+  recommendation?: string;
+  graduate_friendly?: boolean;
+  saved?: boolean;
   sort?: string;
   order?: string;
   page?: number;
@@ -43,6 +56,35 @@ export const jobsApi = {
   facets: () => apiRequest<JobFacets>("/jobs/facets").then((r) => r.data),
   sync: (sources?: string[]) =>
     apiRequest<CollectionRun>("/jobs/sync", { method: "POST", body: sources ? { sources } : {} }).then((r) => r.data),
+  match: (id: number) => apiRequest<MatchDetail>(`/jobs/${id}/match`).then((r) => r.data),
+  analyze: (id: number, body: { requirements: boolean; explanation: boolean }) =>
+    apiRequest<MatchDetail>(`/jobs/${id}/analyze`, { method: "POST", body }).then((r) => r.data),
+  override: (id: number, body: { recommendation: Recommendation | null; note: string | null }) =>
+    apiRequest<MatchDetail>(`/jobs/${id}/match`, { method: "PATCH", body }).then((r) => r.data),
+  save: (id: number, note?: string) =>
+    apiRequest<{ job_id: number }>(`/jobs/${id}/saved`, { method: "PUT", body: { note: note ?? null } }),
+  unsave: (id: number) => apiRequest<{ removed: boolean }>(`/jobs/${id}/saved`, { method: "DELETE" }),
+};
+
+export const profileApi = {
+  get: () => apiRequest<Profile | null>("/profile").then((r) => r.data),
+  put: (profile: Profile) => apiRequest<Profile>("/profile", { method: "PUT", body: profile }).then((r) => r.data),
+  cvs: () => apiRequest<CvDocument[]>("/profile/cv").then((r) => r.data),
+  uploadCv: (file: File) => {
+    const form = new FormData();
+    form.append("file", file);
+    return apiRequest<CvUpload>("/profile/cv", { method: "POST", body: form }).then((r) => r.data);
+  },
+  deleteCv: (id: number) => apiRequest<{ deleted: boolean }>(`/profile/cv/${id}`, { method: "DELETE" }),
+  cvFileUrl: (id: number) => `/api/v1/profile/cv/${id}/file`,
+};
+
+export const matchingApi = {
+  status: () => apiRequest<MatchingStatus>("/matching/status").then((r) => r.data),
+  aiStatus: () => apiRequest<AiStatus>("/ai/status").then((r) => r.data),
+  getSettings: () => apiRequest<{ weights: MatchingWeights }>("/settings/matching").then((r) => r.data),
+  putSettings: (body: { weights: MatchingWeights }) =>
+    apiRequest<{ weights: MatchingWeights }>("/settings/matching", { method: "PUT", body }).then((r) => r.data),
 };
 
 export const syncApi = {

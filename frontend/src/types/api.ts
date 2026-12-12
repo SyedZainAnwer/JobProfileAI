@@ -13,6 +13,12 @@ export type Seniority =
   "intern" | "junior" | "mid" | "senior" | "lead" | "unknown";
 export type RunStatus = "queued" | "running" | "success" | "partial" | "failed";
 export type RunTrigger = "manual" | "scheduled" | "cli";
+export type Recommendation = "strong" | "good" | "possible" | "low";
+export type MatchStatus = "confirmed" | "partial" | "missing" | "mismatch";
+export type SkillLevel = "beginner" | "intermediate" | "advanced" | "expert";
+export type LanguageLevel = "a1" | "a2" | "b1" | "b2" | "c1" | "fluent" | "c2" | "native";
+export type DegreeLevel = "vocational" | "bachelor" | "master" | "phd" | "other";
+export type EducationStatus = "in_progress" | "completed" | "discontinued" | "unknown";
 
 export interface Envelope<T> {
   data: T;
@@ -56,6 +62,19 @@ export interface JobSummary {
   duplicate_of_id: number | null;
   application_url: string | null;
   source: SourceRef;
+  match: MatchSummary | null;
+  saved: boolean;
+  /** Skills found in the posting, required first. */
+  skills: string[];
+}
+
+export interface MatchSummary {
+  score: number;
+  recommendation: Recommendation;
+  effective_recommendation: Recommendation;
+  overridden: boolean;
+  coverage: number;
+  up_to_date: boolean;
 }
 
 export interface JobDetail extends JobSummary {
@@ -77,7 +96,193 @@ export interface FacetValue {
 export interface JobFacets {
   cities: FacetValue[];
   companies: FacetValue[];
+  skills: FacetValue[];
   sources: FacetValue[];
+}
+
+export interface MatchComponent {
+  key: string;
+  label: string;
+  status: MatchStatus;
+  score: number | null;
+  detail: string;
+}
+
+export interface MatchCategory {
+  key: string;
+  label: string;
+  weight: number;
+  score: number | null;
+  status: MatchStatus;
+  components: MatchComponent[];
+}
+
+export interface MatchingSkill {
+  skill: string;
+  via: string | null;
+  required: boolean;
+  credit: number;
+}
+
+export interface MatchBreakdown {
+  version: string;
+  summary: string;
+  categories: MatchCategory[];
+  matching_skills: MatchingSkill[];
+  missing_skills: string[];
+  missing_optional_skills: string[];
+  concerns: string[];
+  missing_information: string[];
+  relevant_experience: string[];
+  caps: string[];
+  analysis_method: "rules" | "llm";
+}
+
+export interface JobRequirements {
+  required_skills: string[];
+  optional_skills: string[];
+  min_years_experience: number | null;
+  education: { level: DegreeLevel | null; field: string | null; required: boolean; alternative_accepted: boolean } | null;
+  languages: { language: string; level: LanguageLevel | null; required: boolean; inferred: boolean }[];
+  responsibilities: string[];
+  graduate_friendly: boolean | null;
+  graduate_signals: string[];
+}
+
+export interface AiExplanation {
+  summary: string;
+  reasons_to_apply: string[];
+  reasons_to_hesitate: string[];
+  suggested_next_step: string | null;
+  model: string;
+}
+
+export interface MatchDetail {
+  job_id: number;
+  score: number;
+  recommendation: Recommendation;
+  effective_recommendation: Recommendation;
+  coverage: number;
+  computed_at: string;
+  up_to_date: boolean;
+  semantic_similarity: number | null;
+  breakdown: MatchBreakdown;
+  analysis: { method: "rules" | "llm"; model: string | null; analyzed_at: string; requirements: JobRequirements } | null;
+  ai_explanation: AiExplanation | null;
+  ai_explained_at: string | null;
+  ai_explanation_outdated: boolean;
+  override: { recommendation: Recommendation | null; note: string | null; at: string | null };
+}
+
+export interface ProfileSkill {
+  name: string;
+  category?: string | null;
+  level?: SkillLevel | null;
+  years?: string | number | null;
+}
+
+export interface ProfileExperience {
+  company: string;
+  title: string;
+  location: string | null;
+  employment_type: EmploymentType | null;
+  start_date: string | null;
+  end_date: string | null;
+  is_current: boolean;
+  highlights: string[];
+  technologies: string[];
+}
+
+export interface ProfileEducation {
+  institution: string;
+  degree: string;
+  degree_level: DegreeLevel | null;
+  field_of_study: string | null;
+  location: string | null;
+  status: EducationStatus;
+  start_date: string | null;
+  end_date: string | null;
+  grade: string | null;
+  highlights: string[];
+}
+
+export interface ProfileProject {
+  name: string;
+  role: string | null;
+  description: string | null;
+  url: string | null;
+  technologies: string[];
+  highlights: string[];
+}
+
+export interface Profile {
+  full_name: string | null;
+  headline: string | null;
+  summary: string | null;
+  location: string | null;
+  target_titles: string[];
+  preferred_locations: string[];
+  preferred_countries: string[];
+  work_modes: Exclude<WorkMode, "unknown">[];
+  employment_types: Exclude<EmploymentType, "unknown">[];
+  willing_to_relocate: boolean | null;
+  salary_min: string | number | null;
+  salary_currency: string | null;
+  preferred_technologies: string[];
+  excluded_technologies: string[];
+  excluded_companies: string[];
+  excluded_keywords: string[];
+  work_authorization: string | null;
+  available_from: string | null;
+  skills: ProfileSkill[];
+  experiences: ProfileExperience[];
+  education: ProfileEducation[];
+  projects: ProfileProject[];
+  languages: { language: string; level: LanguageLevel }[];
+  updated_at?: string | null;
+}
+
+export interface CvDocument {
+  id: number;
+  original_filename: string;
+  content_type: string;
+  size_bytes: number;
+  page_count: number;
+  is_master: boolean;
+  uploaded_at: string;
+}
+
+export interface CvUpload {
+  document: CvDocument & { extracted_text: string };
+  suggestions: { skills: string[]; languages: string[] };
+}
+
+export interface ProviderStatus {
+  enabled: boolean;
+  available: boolean;
+  model: string;
+  detail: string | null;
+}
+
+export interface MatchingStatus {
+  profile_exists: boolean;
+  total_jobs: number;
+  scored_jobs: number;
+  pending_jobs: number;
+  embeddings: ProviderStatus;
+}
+
+export interface AiStatus {
+  embeddings: ProviderStatus;
+  llm: ProviderStatus;
+}
+
+export interface MatchingWeights {
+  technical: number;
+  experience: number;
+  education: number;
+  location_language: number;
+  salary_employment: number;
 }
 
 export interface Counters {

@@ -1,5 +1,5 @@
 import { Link, getRouteApi } from "@tanstack/react-router";
-import { ArrowLeft, Building2, ExternalLink, Info, MapPin } from "lucide-react";
+import { ArrowLeft, Building2, ExternalLink, MapPin } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { Badge } from "@/components/ui/Badge";
@@ -15,6 +15,8 @@ import {
 } from "@/lib/format";
 import { ApiError } from "@/services/api/client";
 
+import { MatchPanel } from "./components/MatchPanel";
+import { SaveButton } from "./components/SaveButton";
 import { SourceAttribution } from "./components/SourceAttribution";
 import { useJob } from "./queries";
 
@@ -85,6 +87,8 @@ export function JobDetailPage() {
             </span>
           </p>
         </div>
+        <div className="flex flex-wrap items-center gap-2">
+        <SaveButton job={data} size="md" />
         {data.application_url && (
           <a
             href={data.application_url}
@@ -95,9 +99,12 @@ export function JobDetailPage() {
             Open original listing <ExternalLink aria-hidden className="size-4" />
           </a>
         )}
+        </div>
       </div>
 
       <div className="grid gap-5 lg:grid-cols-[1fr_20rem]">
+        <div className="min-w-0 space-y-5">
+        <MatchPanel jobId={data.id} />
         <Card>
           <CardHeader title="Job description" />
           <div className="px-5 py-4">
@@ -108,6 +115,7 @@ export function JobDetailPage() {
             )}
           </div>
         </Card>
+        </div>
 
         <div className="space-y-5">
           <Card>
@@ -138,10 +146,18 @@ export function JobDetailPage() {
             )}
           </Card>
 
-          <Card className="flex gap-3 p-4 text-sm text-muted">
-            <Info aria-hidden className="mt-0.5 size-4 shrink-0" />
-            <p>Skill matching, match scores and the application studio arrive in the next phases.</p>
-          </Card>
+          {data.skills.length > 0 && (
+            <Card>
+              <CardHeader title="Technologies in the posting" />
+              <div className="flex flex-wrap gap-1.5 px-5 py-4">
+                {data.skills.map((skill) => (
+                  <Link key={skill} to="/jobs" search={{ skill }}>
+                    <Badge className="hover:bg-accent-soft hover:text-accent">{skill}</Badge>
+                  </Link>
+                ))}
+              </div>
+            </Card>
+          )}
         </div>
       </div>
       <SourceAttribution />

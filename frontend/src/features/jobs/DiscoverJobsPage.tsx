@@ -8,6 +8,7 @@ import { EmptyState, ErrorState, Skeleton } from "@/components/ui/States";
 
 import { JobCard } from "./components/JobCard";
 import { JobFilters } from "./components/JobFilters";
+import { MatchingStatusBanner } from "./components/MatchingStatusBanner";
 import { SourceAttribution } from "./components/SourceAttribution";
 import { SyncPanel } from "./components/SyncPanel";
 import { useJobFacets, useJobs } from "./queries";
@@ -29,9 +30,13 @@ export function DiscoverJobsPage() {
 
   return (
     <>
-      <PageHeader title="Discover jobs" description="Vacancies collected from public job APIs, newest first." />
+      <PageHeader
+        title="Discover jobs"
+        description="Vacancies from public job APIs, ranked by how well they match your profile."
+      />
       <div className="space-y-5">
         <SyncPanel />
+        <MatchingStatusBanner />
         <JobFilters search={search} facets={facets.data} onChange={update} onReset={() => navigate({ search: {} })} />
 
         <div aria-live="polite" className="text-sm text-muted">

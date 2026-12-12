@@ -51,3 +51,19 @@ describe("apiRequest", () => {
     await expect(apiRequest("/jobs")).rejects.toMatchObject({ code: "network_error" });
   });
 });
+
+describe("apiRequest with FormData", () => {
+  it("sends the form as-is (browser sets the multipart boundary) with the CSRF header", async () => {
+    const fetchMock = mockFetch(201, { data: { ok: true } });
+    setCsrfToken("token-123");
+    const form = new FormData();
+    form.append("file", new Blob(["%PDF-"], { type: "application/pdf" }), "cv.pdf");
+
+    await apiRequest("/profile/cv", { method: "POST", body: form });
+
+    const [, init] = fetchMock.mock.calls[0]!;
+    expect(init.body).toBe(form);
+    expect(init.headers["Content-Type"]).toBeUndefined();
+    expect(init.headers["X-CSRF-Token"]).toBe("token-123");
+  });
+});

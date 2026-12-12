@@ -4,6 +4,7 @@ import { AppShell } from "@/components/layout/AppShell";
 import { DashboardPage } from "@/features/dashboard/DashboardPage";
 import { DiscoverJobsPage } from "@/features/jobs/DiscoverJobsPage";
 import { JobDetailPage } from "@/features/jobs/JobDetailPage";
+import { SavedJobsPage } from "@/features/jobs/SavedJobsPage";
 import { jobSearchSchema } from "@/features/jobs/search";
 import { ComingSoonPage } from "@/features/placeholder/ComingSoonPage";
 import { SettingsPage } from "@/features/settings/SettingsPage";
@@ -37,15 +38,23 @@ const placeholder = (path: string, title: string, phase: number, description: st
   });
 
 const settingsRoute = createRoute({ getParentRoute: () => rootRoute, path: "/settings", component: SettingsPage });
+const savedRoute = createRoute({ getParentRoute: () => rootRoute, path: "/saved", component: SavedJobsPage });
+const profileRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/profile",
+  component: () => (
+    <ComingSoonPage title="My profile" phase={2} description="Manage experience, skills, education, languages and preferences." />
+  ),
+});
 
 const routeTree = rootRoute.addChildren([
   dashboardRoute,
   jobsRoute,
   jobDetailRoute,
-  placeholder("/saved", "Saved jobs", 2, "Save interesting jobs and see their match scores."),
+  savedRoute,
   placeholder("/studio", "Application Studio", 3, "Generate tailored CVs, cover letters and answers from your profile."),
   placeholder("/applications", "My applications", 4, "Track applications on a Kanban board with reminders."),
-  placeholder("/profile", "My profile", 2, "Manage experience, skills, education, languages and preferences."),
+  profileRoute,
   settingsRoute,
 ]);
 

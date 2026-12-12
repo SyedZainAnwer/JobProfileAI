@@ -1,4 +1,79 @@
-import type { EmploymentType, JobSummary, Salary, Seniority, WorkMode } from "@/types/api";
+import type {
+  DegreeLevel,
+  EducationStatus,
+  EmploymentType,
+  JobSummary,
+  LanguageLevel,
+  MatchStatus,
+  Recommendation,
+  Salary,
+  Seniority,
+  SkillLevel,
+  WorkMode,
+} from "@/types/api";
+
+export type Tone = "neutral" | "accent" | "success" | "warning" | "danger";
+
+export const RECOMMENDATION_LABELS: Record<Recommendation, string> = {
+  strong: "Strong match",
+  good: "Good match",
+  possible: "Possible match",
+  low: "Low priority",
+};
+
+export const RECOMMENDATION_TONES: Record<Recommendation, Tone> = {
+  strong: "success",
+  good: "accent",
+  possible: "warning",
+  low: "neutral",
+};
+
+export const MATCH_STATUS_LABELS: Record<MatchStatus, string> = {
+  confirmed: "Confirmed match",
+  partial: "Partial match",
+  missing: "Not stated",
+  mismatch: "Mismatch",
+};
+
+export const MATCH_STATUS_TONES: Record<MatchStatus, Tone> = {
+  confirmed: "success",
+  partial: "warning",
+  missing: "neutral",
+  mismatch: "danger",
+};
+
+export const SKILL_LEVEL_LABELS: Record<SkillLevel, string> = {
+  beginner: "Beginner",
+  intermediate: "Intermediate",
+  advanced: "Advanced",
+  expert: "Expert",
+};
+
+export const LANGUAGE_LEVEL_LABELS: Record<LanguageLevel, string> = {
+  a1: "A1",
+  a2: "A2",
+  b1: "B1",
+  b2: "B2",
+  c1: "C1",
+  fluent: "Fluent",
+  c2: "C2",
+  native: "Native",
+};
+
+export const DEGREE_LEVEL_LABELS: Record<DegreeLevel, string> = {
+  vocational: "Vocational training",
+  bachelor: "Bachelor",
+  master: "Master",
+  phd: "PhD",
+  other: "Other",
+};
+
+export const EDUCATION_STATUS_LABELS: Record<EducationStatus, string> = {
+  in_progress: "In progress",
+  completed: "Completed",
+  discontinued: "Discontinued",
+  unknown: "Not specified",
+};
 
 export const WORK_MODE_LABELS: Record<WorkMode, string> = {
   remote: "Remote",

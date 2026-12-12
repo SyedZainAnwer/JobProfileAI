@@ -13,6 +13,9 @@ import {
 } from "@/lib/format";
 import type { JobSummary } from "@/types/api";
 
+import { MatchBadge } from "./MatchBadge";
+import { SaveButton } from "./SaveButton";
+
 export function JobCard({ job }: { job: JobSummary }) {
   const published = formatRelative(job.published_at);
   const salary = formatSalary(job.salary);
@@ -35,9 +38,10 @@ export function JobCard({ job }: { job: JobSummary }) {
             <span className="truncate">{job.company_name}</span>
           </p>
         </div>
-        <Badge tone="neutral" className="shrink-0">
-          {job.source.name}
-        </Badge>
+        <div className="flex shrink-0 items-center gap-3">
+          <MatchBadge match={job.match} />
+          <SaveButton job={job} />
+        </div>
       </div>
 
       <dl className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted">
@@ -75,7 +79,16 @@ export function JobCard({ job }: { job: JobSummary }) {
           </Badge>
         )}
         {!job.is_active && <Badge tone="danger">No longer listed</Badge>}
+        <Badge tone="neutral">{job.source.name}</Badge>
       </div>
+
+      {job.skills.length > 0 && (
+        <p className="mt-3 text-xs text-muted">
+          <span className="sr-only">Skills: </span>
+          {job.skills.slice(0, 8).join(" · ")}
+          {job.skills.length > 8 && ` · +${job.skills.length - 8}`}
+        </p>
+      )}
     </Card>
   );
 }

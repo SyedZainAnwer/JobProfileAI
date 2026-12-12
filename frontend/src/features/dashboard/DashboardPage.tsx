@@ -6,6 +6,8 @@ import { Card, CardHeader } from "@/components/ui/Card";
 import { EmptyState, Skeleton } from "@/components/ui/States";
 import { formatLocation, formatRelative } from "@/lib/format";
 
+import { MatchBadge } from "../jobs/components/MatchBadge";
+import { MatchingStatusBanner } from "../jobs/components/MatchingStatusBanner";
 import { SyncPanel } from "../jobs/components/SyncPanel";
 import { useJobs } from "../jobs/queries";
 
@@ -24,8 +26,9 @@ function Stat({ label, value }: { label: string; value: number | undefined }) {
 
 export function DashboardPage() {
   const recent = useJobs({ sort: "first_seen_at" });
-  const remote = useJobs({ work_mode: "remote" });
-  const junior = useJobs({ seniority: "junior" });
+  const strong = useJobs({ recommendation: "strong" });
+  const junior = useJobs({ graduate_friendly: true });
+  const best = useJobs({ sort: "score" });
 
   return (
     <>
@@ -33,10 +36,42 @@ export function DashboardPage() {
       <div className="space-y-6">
         <div className="grid gap-4 sm:grid-cols-3">
           <Stat label="Active jobs" value={recent.data?.meta.total} />
-          <Stat label="Junior / graduate roles" value={junior.data?.meta.total} />
-          <Stat label="Remote roles" value={remote.data?.meta.total} />
+          <Stat label="Strong matches" value={strong.data?.meta.total} />
+          <Stat label="Graduate-friendly roles" value={junior.data?.meta.total} />
         </div>
         <SyncPanel />
+        <MatchingStatusBanner />
+        {best.data && best.data.items.some((job) => job.match) && (
+          <Card>
+            <CardHeader
+              title="Best matches"
+              actions={
+                <Link to="/jobs" className="flex items-center gap-1 text-sm text-accent hover:underline">
+                  View all <ArrowRight aria-hidden className="size-4" />
+                </Link>
+              }
+            />
+            <ul className="divide-y divide-line">
+              {best.data.items.slice(0, 5).map((job) => (
+                <li key={job.id}>
+                  <Link
+                    to="/jobs/$jobId"
+                    params={{ jobId: String(job.id) }}
+                    className="flex items-center justify-between gap-4 px-5 py-3 hover:bg-subtle"
+                  >
+                    <span className="min-w-0">
+                      <span className="block truncate text-sm font-medium text-fg">{job.title}</span>
+                      <span className="block truncate text-xs text-muted">
+                        {job.company_name} · {formatLocation(job)}
+                      </span>
+                    </span>
+                    <MatchBadge match={job.match} className="shrink-0" />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </Card>
+        )}
         <Card>
           <CardHeader
             title="Recently discovered"
