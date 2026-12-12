@@ -147,3 +147,18 @@ pass the Phase 3 fact check against those numbers. Each kind has its own label i
 data & AI, DevOps & cloud, QA, software engineering, other; first match wins). It is cheap, predictable and works
 for manually entered applications without a job record. No schema change.
 
+### D28 – Phase 6 is built item by item (2026-12-12)
+Phase 6 in the spec is a list of optional additions and asks not to start before the earlier phases are stable.
+Interview preparation was chosen first. Held back: e-mail integration (needs mailbox credentials and an approved
+provider, and must never send by itself), salary benchmarking (no official free data source, so it would risk
+invented figures) and the Bundesagentur (no official API). German cover letters exist since Phase 3.
+
+### D29 – Interview preparation: rules first, AI optional (2026-12-12)
+Questions come from fixed rules over the job's requirements (the same analysis as matching; for manual
+applications the stored description) and talking points only from profile highlights, so it works without a model
+and invents nothing. Skills you lack become "gap" questions with honest advice; related skills are named. The
+optional AI step writes practice answers for introduction, motivation and experience questions from the Studio's
+curated facts (never the raw description) and passes the same fact check. One preparation per application
+(`interview_preps`), rebuilt in place; your notes are stored separately by question key and survive rebuilds.
+English only for now.
+

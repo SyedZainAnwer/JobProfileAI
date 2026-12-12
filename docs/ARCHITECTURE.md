@@ -26,6 +26,7 @@ JobPilot AI is a **modular monolith** with three runtime processes and no extern
 | `collectors/` | One class per source: `fetch()` yields raw listings, `normalize()` returns `NormalizedJob` |
 | `normalization/` | Source-independent parsing (HTML→text, location, work mode, employment type, seniority, language) |
 | `models/` | SQLAlchemy models (portable: JSONB/JSON, VARCHAR enums, UTC datetimes) |
+| `interview/` | Interview preparation: content model, rule-based questions, optional AI practice answers |
 | `analytics/` | Dashboard helpers: job categories from titles, rule-based suggestions, AI summary |
 | `studio/` | Application documents: content model, templates, rule-based builder, AI fact check, DOCX/PDF export |
 | `tasks/` | Scheduler worker |
@@ -161,3 +162,12 @@ Three kinds of content are kept apart (D26): **statistics** (counted), **suggest
 Ollama, aggregate numbers only, fact-checked, not stored). The frontend labels them "Derived from your data" and
 "AI-generated". Charts are hand-written components with a table view (D25); the period filter keeps the previous
 numbers visible (dimmed) while the next period loads.
+
+## Interview preparation
+
+`interview_service.generate(application)` builds a `JobContext` (from the job's analysis, or from the application's
+stored description for manual applications), then `interview/builder.py` creates the questions: introduction and
+motivation, one experience question per required skill you have (with the best matching highlight from your
+profile), the posting's main tasks, common technical questions for matched skills, gap questions for required
+skills you lack, and three behavioural questions. Optional AI practice answers reuse the Studio's facts and fact
+check (D29). Notes are saved per question key on blur and kept when the preparation is rebuilt.

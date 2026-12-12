@@ -117,6 +117,18 @@ Base path `/api/v1`. Live OpenAPI: `http://localhost:5001/api/docs` (JSON at `/a
 
 `GET /jobs/{id}` includes `application: {id, status}` when the job is tracked.
 
+### Interview preparation (Phase 6)
+
+| Method | Path | Notes |
+|---|---|---|
+| GET | `/applications/{id}/interview-prep` | The preparation or `null` |
+| POST | `/applications/{id}/interview-prep` | `{use_ai?}` – build or rebuild; notes are kept for questions that still exist. `409 no_profile`, `503 llm_unavailable`, `502 llm_invalid_output` |
+| PATCH | `/applications/{id}/interview-prep/notes` | `{notes: {key: text}}` merged; empty text removes a note; key `general` for free notes. `404` before the first build, `422 unknown_question` |
+
+Each question: `key` (stable, e.g. `exp:React`, `gap:GraphQL`, `task:0`), `category` (introduction, motivation,
+experience, role, technical, gap, behavioural), `question`, `reason`, `talking_points`, `sample_answer` (AI only).
+Response also has `gaps`, `questions_to_ask`, `warnings`, `method`, `model`, `profile_changed`.
+
 ### Dashboard (Phase 5)
 
 | Method | Path | Notes |

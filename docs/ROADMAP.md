@@ -82,6 +82,19 @@ uploads give suggestions only), and translation of profile texts for German CVs.
 | Backend tests (258) / frontend tests (73) | ✅ |
 | **Acceptance: I can understand the progress and effectiveness of my job search** | 🟡 needs use with real jobs and applications |
 
-## Phase 6 – Improvements ⬜
+## Phase 6 – Improvements 🟡
 
-More sources (Lever, Bundesagentur if usable), interview preparation, company research, salary benchmarking.
+The spec lists optional additions; they are built one at a time (D28).
+
+| Task | Status |
+|---|---|
+| Interview preparation per application: likely questions from the job's skills and tasks, talking points from your profile, gaps, questions to ask, your notes | ✅ |
+| Optional AI practice answers (local model, fact-checked, labelled) | ✅ |
+| Backend tests (267) / frontend tests (75) | ✅ |
+| German cover letters | ✅ since Phase 3 |
+| Lever job source | ⬜ |
+| Export and backup from the app | ⬜ |
+| Company research from your own data (no scraping) | ⬜ |
+| E-mail integration | ⏸ needs mailbox credentials and an approved provider; never sends automatically |
+| Salary benchmarking | ⏸ no official free data source; would risk invented numbers |
+| Bundesagentur für Arbeit | ⏸ no official API (D6) |

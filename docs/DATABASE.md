@@ -116,6 +116,11 @@ Per-source result of a run: `run_id` (FK, cascade), `source_id`, `status`, times
 - `reminders` – `kind` (follow_up, interview, review, custom), `title`, `due_at` (UTC), `done_at`, `auto_key`
   (unique per application; identifies automatic reminders so they are created once and moved, not duplicated).
 
-## Planned tables
-
 Phase 5 added no tables: dashboard statistics are computed on request from the existing tables.
+
+## Phase 6 tables
+
+- `interview_preps` – one per application (`application_id` unique, `CASCADE`). `content` (JSON: questions with
+  category, reason, talking points and an optional AI practice answer; skill gaps; questions to ask), `notes`
+  (JSON, question key → your text; `general` for free notes; kept when rebuilt), `warnings` (sentences removed by
+  the fact check), `method` (rules/llm), `model`, `profile_signature`, `generated_at`, timestamps.
