@@ -83,3 +83,29 @@ Only local Ollama hosts are allowed by default because prompts include profile f
 ### D15 – CV storage (2026-12-12)
 PDF only, verified by magic bytes, 10 MB / 15 pages, random file names under `DATA_DIR`, mode 600, download as
 attachment with `no-store`. The 1 MB request limit stays for JSON; only the upload endpoint gets a higher limit.
+
+### D16 – Application documents: rules first, AI optional and fact-checked (2026-12-12)
+Drafts are assembled from profile facts by rules, so they are correct without Ollama. The LLM only rewords prose
+from a curated facts object (never the raw posting) and every sentence passes a strict fact check (technologies,
+numbers, language levels, links). A removed sentence costs fluency; an invented claim costs credibility. Unknown
+facts are `[placeholders]` that block approval, instead of plausible-sounding guesses.
+
+### D17 – Immutable document versions (2026-12-12)
+`application_documents` rows are inserted, never updated in content; unique `(job_id, doc_type, version)`.
+Editing saves a new version with `parent_id`. Only metadata changes in place: `approved_at` and the cached export
+file names. Old versions are not deleted from the UI or API.
+
+### D18 – Export libraries (2026-12-12)
+DOCX with python-docx (MIT). PDF with PyMuPDF's `Story` (HTML subset → PDF), already a dependency, so no
+WeasyPrint/system libraries are needed. Text is HTML-escaped before rendering. Fonts are the PDF base fonts with
+MuPDF's Unicode fallback (umlauts, dashes and German quotes verified in tests).
+
+### D19 – Contact details in the profile (2026-12-12)
+CVs and letters need an e-mail address, so the profile gained `email`, `phone` and `links`. They stay in the local
+database, are never logged, and are excluded from the matching signature. The git-ignored seed does not contain them;
+the user adds them in the UI.
+
+### D20 – DOCX CV upload (2026-12-12)
+Accepted when the file is a zip containing `word/document.xml`; entry count and unpacked size are checked before
+python-docx parses it (zip bomb protection). Page count is `NULL` for DOCX.
+

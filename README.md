@@ -84,6 +84,14 @@ Python, reproducibly; see [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#matching).
 
 Settings → Matching shows whether both are available. Without them, matching uses the rule-based analysis only.
 
+### Application Studio
+
+Open a job and choose **Application Studio** (or open the page from the menu), pick a document type and generate a
+tailored CV, a cover letter (English or German) or answers to common application questions. Drafts use only facts
+from your profile; anything they cannot know appears as a `[placeholder]`. Edit in the browser (each save is a new
+version), then download PDF or Word. JobPilot never sends anything: you submit applications yourself. Add your
+e-mail, phone and links on **My profile** so they appear in the document header.
+
 ### Everything in Docker
 
 ```bash
@@ -128,7 +136,7 @@ npm --prefix frontend run build
 | `CORS_ORIGINS` | no | empty | Only needed if the UI is served from another origin |
 | `HTTP_TIMEOUT_SECONDS` / `HTTP_MAX_RETRIES` | no | `20` / `3` | Collector HTTP behaviour |
 | `SCHEDULER_TICK_SECONDS` | no | `30` | How often the worker checks for queued/due runs |
-| `DATA_DIR` | no | `<repo>/data` | Uploaded CVs (`uploads/cv/`, random file names) |
+| `DATA_DIR` | no | `<repo>/data` | Uploaded CVs (`uploads/cv/`) and exported documents (`documents/`), random file names |
 | `CV_MAX_BYTES` | no | `10485760` | Maximum CV upload size |
 | `EMBEDDINGS_ENABLED` / `EMBEDDING_MODEL` | no | `true` / `sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2` | Semantic similarity |
 | `OLLAMA_URL` / `OLLAMA_MODEL` | no | `http://localhost:11434` / `qwen3:4b` | Local LLM |

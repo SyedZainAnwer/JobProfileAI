@@ -26,6 +26,7 @@ JobPilot AI is a **modular monolith** with three runtime processes and no extern
 | `collectors/` | One class per source: `fetch()` yields raw listings, `normalize()` returns `NormalizedJob` |
 | `normalization/` | Source-independent parsing (HTML→text, location, work mode, employment type, seniority, language) |
 | `models/` | SQLAlchemy models (portable: JSONB/JSON, VARCHAR enums, UTC datetimes) |
+| `studio/` | Application documents: content model, templates, rule-based builder, AI fact check, DOCX/PDF export |
 | `tasks/` | Scheduler worker |
 
 ## Job discovery flow ("Job Discovery Agent")
@@ -105,6 +106,30 @@ answers must match a JSON schema and every value is grounded against the job tex
 years not mentioned, etc. are dropped). The explanation prompt contains only the computed facts, not the raw posting.
 The LLM never sets scores. If Ollama is down, everything else keeps working.
 
-**CV upload** – PDF only (magic bytes), ≤ 10 MB, ≤ 15 pages, stored as `DATA_DIR/uploads/cv/<random>.pdf`
-(mode 600), text extracted with PyMuPDF. Skills/languages found in the CV but not in the profile are *suggested*;
+**CV upload** – PDF (magic bytes, ≤ 15 pages, PyMuPDF) or DOCX (zip with `word/document.xml`, ≤ 40 MB unpacked,
+python-docx), ≤ 10 MB, stored unchanged as `DATA_DIR/uploads/cv/<random>.<ext>` (mode 600). Skills/languages found in the CV but not in the profile are *suggested*;
 nothing is added without the user's confirmation.
+
+## Application Studio
+
+`document_service.generate()` builds a draft in `app/studio/builder.py` from three inputs only: the profile, the
+job's title/company/city and the skill names and tasks from the job analysis. The raw job description is not used.
+
+- **Tailored CV** – the template (`studio/templates.py`) fixes section order and skill grouping. Skills the job
+  asks for come first; technologies from roles/projects are added only when the job asks for them; bullets and
+  projects are ranked by overlap with the job's skills; job skills the candidate does not have are reported as a
+  warning, never added. Tailoring is selection and order, not rewriting.
+- **Cover letter / answers** – sentences assembled from facts (current role, study with expected graduation,
+  matched skills with the highlight that shows them, a relevant project, languages with level, start date).
+  What the profile cannot know (why this company, salary if unset, start date if unset) becomes a `[placeholder]`.
+  Approval is refused while placeholders remain.
+- **Optional AI** (`studio/ai.py`) – Ollama rewrites only prose (CV summary, letter body, two answers) from a
+  curated facts JSON. `studio/factcheck.py` removes every sentence that names a technology the candidate cannot
+  claim, contains a number that is not in the facts, overstates a language level, or contains a link; each
+  removal is listed in the document's warnings. Structure, dates, contact data, salary and start date always
+  come from the rules.
+- **Versions** – every generate and every saved edit inserts a new row; content is never updated. Exports are
+  rendered on first download (`studio/export.py`: python-docx; PyMuPDF `Story` for PDF, text escaped) and kept
+  under `DATA_DIR/documents/` (mode 600).
+- **Human in the loop** – nothing is submitted or e-mailed. "Approved" is a mark for the user.
+

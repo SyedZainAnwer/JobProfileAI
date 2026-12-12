@@ -37,10 +37,25 @@ Legend: ✅ done · 🟡 partly done / needs verification · ⬜ not started
 | Backend tests (194) / frontend tests (41) | ✅ |
 | **Acceptance: real jobs compared with the real profile** | 🟡 needs `flask db upgrade`, `flask profile import`, a worker run on the developer machine |
 
-## Phase 3 – Application Studio ⬜
+## Phase 3 – Application Studio 🟡
 
-Master CV, templates (Frontend, Full-Stack, Software Engineer), tailored CV, cover letters (EN/DE), answers,
-editing, DOCX/PDF export, immutable document versions.
+| Task | Status |
+|---|---|
+| Master CV upload as PDF or DOCX, original kept unchanged, text extraction, skill/language suggestions | ✅ |
+| CV templates: Frontend Developer, Full-Stack Developer, Software Engineer (suggested from the job title) | ✅ |
+| Tailored CV: matching skills first, relevant bullets and projects, job terminology, no padding, missing skills reported | ✅ |
+| Cover letters (EN/DE) from profile facts; unknown facts become `[placeholders]` | ✅ |
+| Application answers: why this position, why this company, relevant experience, salary expectation, start date | ✅ |
+| Optional Ollama wording, every sentence fact-checked against the profile | 🟡 tested with mocked responses; needs a run against a real model |
+| Editing in the browser, saved as new versions | ✅ |
+| DOCX (python-docx) and PDF (PyMuPDF) export, rendered once per version | ✅ |
+| Immutable versions (unique job + type + version), human approval, nothing sent automatically | ✅ |
+| Contact details (e-mail, phone, links) in the profile for document headers | ✅ |
+| Backend tests (218) / frontend tests (50) | ✅ |
+| **Acceptance: select a job and generate an editable, factually accurate application** | 🟡 needs `flask db upgrade` and a review of the drafts with the real profile |
+
+Not done: structured extraction of a CV into profile fields (the profile is still entered or imported as JSON;
+uploads give suggestions only), and translation of profile texts for German CVs.
 
 ## Phase 4 – Application tracking ⬜
 

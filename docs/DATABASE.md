@@ -83,8 +83,8 @@ Per-source result of a run: `run_id` (FK, cascade), `source_id`, `status`, times
   `profile_education` (`degree_level`, `status`; `end_date` is the expected date while in progress),
   `profile_projects`, `profile_languages` (unique profile + language; CEFR level, `fluent`, `native`).
   Child rows carry `position` for ordering and are replaced as a whole on `PUT /profile`.
-- `cv_documents` – uploaded PDFs: display name, random `stored_name`, size, SHA-256, page count, extracted text,
-  `is_master`.
+- `cv_documents` – uploaded CVs (PDF or DOCX): display name, random `stored_name`, content type, size, SHA-256,
+  page count (`NULL` for DOCX), extracted text, `is_master`.
 - `job_analyses` – one per job: extracted `requirements` (JSON), `method` (`rules`/`llm`), `version`, `model`,
   the job `content_hash` it was made from.
 - `job_skills` – canonical skills per job (`required` flag), denormalised from the analysis for filtering/facets.
@@ -93,9 +93,18 @@ Per-source result of a run: `run_id` (FK, cascade), `source_id`, `status`, times
   `ai_explanation` (+ the inputs hash it was made for); the user's `recommendation_override` and `override_note`.
 - `saved_jobs` – one per job, optional note.
 
+## Phase 3 tables
+
+- `application_documents` – tailored CVs, cover letters and answers. Unique `job_id` + `doc_type` + `version`;
+  rows are never updated in content (generate again or save an edit = new row, `parent_id` points to the edited
+  version). Columns: `language` (`en`/`de`), `template`, `source` (`generated`/`edited`), `method` (`rules`/`llm`),
+  `model`, `content` (JSON, see API.md), `warnings`, `files` (exported file names under `DATA_DIR/documents/`),
+  `profile_signature` (profile state it was built from), `created_at`, `approved_at` (your review mark).
+- `candidate_profiles` gained `email`, `phone` and `links` (used only in document headers; not part of the matching
+  signature, so editing them does not rescore jobs).
+
 ## Planned tables
 
 | Phase | Tables |
 |---|---|
-| 3 | `documents` (unique job + type + version; never overwritten) |
 | 4 | `applications`, `application_events`, `reminders` |

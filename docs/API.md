@@ -68,9 +68,9 @@ Base path `/api/v1`. Live OpenAPI: `http://localhost:5001/api/docs` (JSON at `/a
 |---|---|---|
 | GET | `/profile` | The candidate profile, or `null` |
 | PUT | `/profile` | Replace the whole profile (validated; lists are rebuilt in the given order) |
-| GET / POST | `/profile/cv` | List CVs / upload a PDF (`multipart/form-data`, field `file`); returns extracted text and suggestions |
+| GET / POST | `/profile/cv` | List CVs / upload a PDF or DOCX (`multipart/form-data`, field `file`); returns extracted text and suggestions |
 | GET / DELETE | `/profile/cv/{id}` | CV with extracted text / delete it (file and row) |
-| GET | `/profile/cv/{id}/file` | Download the PDF (attachment, `no-store`) |
+| GET | `/profile/cv/{id}/file` | Download the original file (attachment, `no-store`) |
 | GET | `/jobs/{id}/match` | Full breakdown; scores the job on demand. `404 no_profile` without profile |
 | POST | `/jobs/{id}/analyze` | `{requirements, explanation}` via Ollama. `503 llm_unavailable`, `502 llm_invalid_output` |
 | PATCH | `/jobs/{id}/match` | `{recommendation: strong\|good\|possible\|low\|null, note}` – your override |
@@ -83,6 +83,22 @@ Base path `/api/v1`. Live OpenAPI: `http://localhost:5001/api/docs` (JSON at `/a
 `saved`; each job carries `match` (`score`, `recommendation`, `effective_recommendation`, `overridden`, `coverage`,
 `up_to_date`), `saved` and `skills`. The spec's `GET /matches` is covered by `GET /jobs?sort=score`.
 
+### Application Studio (Phase 3)
+
+| Method | Path | Notes |
+|---|---|---|
+| POST | `/documents/generate` | `{job_id, type: cv\|cover_letter\|answers, language: en\|de, template?, use_ai}` → `201` new version. `409 no_profile`, `503 llm_unavailable`, `502 llm_invalid_output` |
+| GET | `/documents` | Versions, newest first; filters `job_id`, `type`. Summaries without content |
+| GET | `/documents/{id}` | One version: `content`, `warnings`, open `placeholders`, `exported` formats, `profile_changed` |
+| POST | `/documents/{id}/versions` | `{content}` → `201` new version with `parent_id`; the edited version is unchanged. `409 no_changes`, `422 invalid_content` |
+| PUT | `/documents/{id}/approval` | `{approved}` – your review mark. `409 placeholders_left` while `[...]` remain. Sends nothing |
+| GET | `/documents/{id}/export?format=pdf\|docx` | File download (attachment, `no-store`); rendered once per version |
+| GET | `/documents/templates` | CV templates (`key`, `label`, `description`) |
+
+`content` is plain text in a fixed structure (`kind` = `cv`: header + sections with text, skill groups and entries;
+`cover_letter`: sender, recipient, date, subject, salutation, paragraphs, closing, signature; `answers`: list of
+`{key, question, answer}`). See `backend/app/studio/content.py`.
+
 ## Planned (later phases)
 
-`/applications`, `/documents/generate`, `GET /documents`, `GET /dashboard/stats`.
+`/applications`, `GET /dashboard/stats`.
