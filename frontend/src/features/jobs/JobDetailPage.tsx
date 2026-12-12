@@ -1,5 +1,5 @@
 import { Link, getRouteApi } from "@tanstack/react-router";
-import { ArrowLeft, Building2, ExternalLink, MapPin } from "lucide-react";
+import { ArrowLeft, Building2, ExternalLink, FileText, MapPin } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { Badge } from "@/components/ui/Badge";
@@ -89,6 +89,13 @@ export function JobDetailPage() {
         </div>
         <div className="flex flex-wrap items-center gap-2">
         <SaveButton job={data} size="md" />
+        <Link
+          to="/studio"
+          search={{ jobId: data.id }}
+          className="inline-flex h-10 items-center gap-2 rounded-lg border border-line bg-panel px-4 text-sm font-medium text-fg hover:bg-subtle"
+        >
+          <FileText aria-hidden className="size-4" /> Application Studio
+        </Link>
         {data.application_url && (
           <a
             href={data.application_url}

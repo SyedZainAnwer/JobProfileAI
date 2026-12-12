@@ -3,7 +3,13 @@ import type {
   CollectionRun,
   CollectionSettings,
   CvDocument,
+  CvTemplate,
   CvUpload,
+  DocumentContent,
+  DocumentDetail,
+  DocumentSummary,
+  DocumentType,
+  GenerateRequest,
   MatchDetail,
   MatchingStatus,
   MatchingWeights,
@@ -98,4 +104,18 @@ export const settingsApi = {
   sources: () => apiRequest<JobSource[]>("/sources").then((r) => r.data),
   updateSource: (key: string, body: { enabled?: boolean; config?: Record<string, unknown> }) =>
     apiRequest<JobSource>(`/sources/${encodeURIComponent(key)}`, { method: "PATCH", body }).then((r) => r.data),
+};
+
+export const documentsApi = {
+  list: (params: { job_id?: number; type?: DocumentType }) =>
+    apiRequest<DocumentSummary[]>("/documents", { query: { ...params } }).then((r) => r.data),
+  get: (id: number) => apiRequest<DocumentDetail>(`/documents/${id}`).then((r) => r.data),
+  templates: () => apiRequest<CvTemplate[]>("/documents/templates").then((r) => r.data),
+  generate: (body: GenerateRequest) =>
+    apiRequest<DocumentDetail>("/documents/generate", { method: "POST", body }).then((r) => r.data),
+  saveVersion: (id: number, content: DocumentContent) =>
+    apiRequest<DocumentDetail>(`/documents/${id}/versions`, { method: "POST", body: { content } }).then((r) => r.data),
+  setApproval: (id: number, approved: boolean) =>
+    apiRequest<DocumentDetail>(`/documents/${id}/approval`, { method: "PUT", body: { approved } }).then((r) => r.data),
+  exportUrl: (id: number, format: "pdf" | "docx") => `/api/v1/documents/${id}/export?format=${format}`,
 };
