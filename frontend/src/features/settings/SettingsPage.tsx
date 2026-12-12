@@ -15,6 +15,7 @@ import { settingsApi } from "@/services/api/endpoints";
 import { useThemeStore, type Theme } from "@/stores/themeStore";
 import type { CollectionSettings, JobSource } from "@/types/api";
 
+import { MatchingSettingsCard } from "./MatchingSettingsCard";
 import {
   BOARD_TOKEN_PATTERN,
   collectionFormSchema,
@@ -169,7 +170,7 @@ export function SettingsPage() {
 
   return (
     <>
-      <PageHeader title="Settings" description="Job collection, sources and appearance." />
+      <PageHeader title="Settings" description="Job collection, sources, matching and appearance." />
       <div className="space-y-6">
         <Card>
           <CardHeader title="Job collection" description="What to collect and how often." />
@@ -184,6 +185,8 @@ export function SettingsPage() {
             <CollectionSettingsForm settings={collection.data} />
           )}
         </Card>
+
+        <MatchingSettingsCard />
 
         <Card>
           <CardHeader title="Job sources" description="Only official APIs and public job boards are used." />
