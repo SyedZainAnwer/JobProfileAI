@@ -64,7 +64,7 @@ def list_cvs():
 
 @bp.post("/cv", responses={201: CvUploadOut})
 def upload_cv(form: CvUploadForm):
-    """Upload a PDF CV. Text is extracted; suggested skills/languages are returned, nothing is added automatically."""
+    """Upload a CV (PDF or DOCX). Text is extracted; suggestions are returned, nothing is added automatically."""
     profile = _profile_or_404()
     settings = current_app.extensions["jobpilot_settings"]
     content = form.file.read(settings.cv_max_bytes + 1)
@@ -108,7 +108,7 @@ def download_cv(path: CvPath):
     if not file_path.is_file():
         raise ApiError(404, "file_missing", "The stored file is missing.")
     response = send_file(
-        file_path, mimetype="application/pdf", as_attachment=True, download_name=document.original_filename
+        file_path, mimetype=document.content_type, as_attachment=True, download_name=document.original_filename
     )
     response.headers["Cache-Control"] = "no-store"
     return response

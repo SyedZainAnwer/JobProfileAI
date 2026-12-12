@@ -46,7 +46,7 @@ def test_new_upload_becomes_master_and_delete_promotes_previous(with_profile, tm
     ("content", "code"),
     [
         (b"", "empty_file"),
-        (b"PK\x03\x04 not a pdf", "unsupported_type"),
+        (b"PK\x03\x04 not a pdf", "invalid_docx"),
         (b"%PDF-1.7 garbage", "invalid_pdf"),
         (None, "no_text"),
         ("encrypted", "encrypted_pdf"),
